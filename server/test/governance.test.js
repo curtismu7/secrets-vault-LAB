@@ -67,7 +67,8 @@ test('only an administrator edits grants; a grant takes effect at once and a rev
   assert.equal(code(read(e, SUP)), 'not_found');
   const g = grant(e, SUP, `aws:${AWSP}/**`, ['read']); assert.equal(g.ok, true);
   assert.equal(code(read(e, SUP)), 'ok');
-  assert.equal(code(read(e, SUP, `aws:${C.castAwsPrefix2}/scoring-token`)), 'not_found', 'the scope is honoured: another prefix is not covered');
+  assert.equal(code(read(e, SUP, `aws:${C.castAwsPrefix2}/pricing-token`)), 'not_found', 'the scope is honoured: another prefix is not covered');
+  { const other = newEngine(); assert.equal(grant(other, SUP, `aws:${C.castAwsPrefix2}/**`, ['read']).ok, true); assert.equal(code(read(other, SUP, `aws:${C.castAwsPrefix2}/pricing-token`)), 'ok', 'the other-prefix secret exists, so the not_found above is the scope, not a missing ref'); }
   assert.equal(code(read(e, U2)), 'not_found', 'the principal is honoured: someone else does not gain it');
   assert.equal(code(run(e, 'storeRotate', SUP, { ref: AWS })), 'access_denied', 'the actions are honoured: read does not give write');
   assert.equal(code(run(e, 'revoke', U1, { id: g.result.grantId })), 'forbidden_role');
