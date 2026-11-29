@@ -103,6 +103,7 @@ describe("shell", () => {
     const real = await screen.findByTestId("mode-modal");
     expect(real).toHaveAttribute("data-mode", "real"); expect(real).toHaveTextContent(/^REAL/); expect(real).toHaveTextContent(/Live, and still a simulation/); expect(real).toHaveTextContent(/UNVERIFIED on our tenant/);
     expect(real.textContent).toContain(MODE_LINES.real);
+    expect(real).toHaveTextContent(/Only the Privilege gateway card at the top can leave loopback, and only when its settings keys are set/); // not "no outbound network"
     expect(screen.getByTestId("mode")).toHaveAttribute("title", "Mode: live (local engine, loopback)");
     await userEvent.click(screen.getByTestId("mode-modal-ok"));
     for (const t of TABS) { await tab(t.label); expect(screen.getByTestId("mode")).toHaveTextContent("Live"); expect(screen.queryByTestId("mode-modal")).toBeNull(); }

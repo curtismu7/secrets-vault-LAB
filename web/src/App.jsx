@@ -31,11 +31,12 @@ export const TABS = [
   { id: "talk", label: "Talk track" },
 ];
 // Real-or-mock modal (shared mode-modal): it replaces the long simulation banner. The lab's own "Live" (a local engine and five mock secret managers,
-// loopback only, still a simulation) maps to the modal's REAL; the line says so. Both lines keep the claim label that the old banner carried on every
-// tab: each tab also keeps its own claim tag (ClaimTag). The modal stays off until the mode is known, so it never claims one before it knows.
+// still a simulation) maps to the modal's REAL; the line says so. Both lines keep the claim label that the old banner carried on every tab: each tab
+// also keeps its own claim tag (ClaimTag). The REAL line also says the one thing that is not simulated: in Live the Privilege gateway card at the top of the
+// page checks a real gateway when its settings keys are set (Mock has no such card). The modal shows nothing (mode null) until the mode is known.
 export const MODE_LINES = {
   mock: "Simulated: tables generated from the lab's own vault and secret-store engine, read-only; no real secret manager, key service, gateway, backend or tenant is touched, and every credential shown or hidden is a lab mock. Every product claim is a Ping release claim, UNVERIFIED on our tenant.",
-  real: "Live, and still a simulation: the lab's own local vault and five mock secret managers act on your requests (real AES-256-GCM, a lab clock you move), loopback only with no outbound network; use lab mock values only. Every product claim is a Ping release claim, UNVERIFIED on our tenant.",
+  real: "Live, and still a simulation: the lab's own local vault and five mock secret managers act on your requests (real AES-256-GCM, a lab clock you move); use lab mock values only. Every product claim is a Ping release claim, UNVERIFIED on our tenant. Only the Privilege gateway card at the top can leave loopback, and only when its settings keys are set.",
 };
 const PRESENTER_TALK = { vault: ["say-first", "own-vault", "no-override", "encrypted", "safe-editing", "staged-delete", "bounded"], injection: ["request-time", "slide-36"], stores: ["stores"], governance: ["governed", "no-copy", "resync"], diagram: ["why-user-vault", "why-secret-store"] };
 const MODE_KEY = "svl.mode";
@@ -209,7 +210,7 @@ export default function App() {
           )}
         </div>
       </main>
-      <ModeModal mode={mode === "live" || mode === "real" ? "real" : "mock"} lines={MODE_LINES} suppress={!mode} storageKey="svl-mode" />
+      <ModeModal mode={mode ? (mode === "live" || mode === "real" ? "real" : "mock") : null} lines={MODE_LINES} suppress={!mode} storageKey="svl-mode" />
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={story?.talkTrack ?? []} />
       <HelpDialog isOpen={helpOpen} onClose={() => setHelpOpen(false)} sections={HELP_SECTIONS} docsUrl="https://github.com/curtismu7/secrets-vault-LAB#readme" />
     </div>
