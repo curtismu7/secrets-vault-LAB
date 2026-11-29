@@ -29,7 +29,7 @@ beforeAll(async () => {
     pending += 1;
     try {
       const own = override(String(url), init); if (own) return own;
-      const ms = delay(String(url), init); if (ms) await new Promise((r) => setTimeout(r, ms));
+      const ms = delay(String(url), init); if (ms) await (typeof ms.then === "function" ? ms : new Promise((r) => setTimeout(r, ms)));
       const r = await realFetch(url, { ...init, headers: { origin: base, ...(init.headers || {}) } });
       await r.clone().text(); statuses.push({ url: rec.url, status: r.status });
       return r;
@@ -57,7 +57,7 @@ describe("shell", () => {
     const modal = await screen.findByTestId("mode-modal");
     expect(modal).toHaveAttribute("data-mode", "mock");
     expect(modal).toHaveTextContent(/^MOCK/);
-    expect(modal).toHaveTextContent(/Simulated: tables generated from the lab's own vault and secret-store engine/);
+    expect(modal).toHaveTextContent(/Simulated: read-only tables generated from the lab's own vault and secret-store engine/);
     expect(modal).toHaveTextContent(/UNVERIFIED on our tenant/);
     expect(modal.textContent).toContain(MODE_LINES.mock);
     expect(screen.getByTestId("mode")).toHaveTextContent("Mock"); expect(screen.getByTestId("mode")).toHaveAttribute("title", "Mode: mock (tables)");
@@ -67,10 +67,13 @@ describe("shell", () => {
   });
 
   it("the modal stays off until the mode is known, so it never claims one before it knows", async () => {
-    delay = (url) => (/\/api\/info$/.test(url) ? 700 : 0);
+    let release; const held = new Promise((r) => { release = r; });
+    delay = (url) => (/\/api\/info$/.test(url) ? held : 0);
     render(<App />);
-    await new Promise((r) => setTimeout(r, 150));
+    await waitFor(() => expect(seen.some((s) => /\/api\/info$/.test(s.url))).toBe(true), T); // the mode request is in flight and held
+    await waitFor(() => expect(document.querySelector("header.shell-bar")).not.toBeNull(), T); // the page itself has rendered
     expect(screen.queryByTestId("mode-modal")).toBeNull(); // /api/info is still held
+    release();
     expect(await screen.findByTestId("mode-modal", {}, T)).toHaveAttribute("data-mode", "mock");
   });
 
@@ -103,7 +106,8 @@ describe("shell", () => {
     const real = await screen.findByTestId("mode-modal");
     expect(real).toHaveAttribute("data-mode", "real"); expect(real).toHaveTextContent(/^REAL/); expect(real).toHaveTextContent(/Live, and still a simulation/); expect(real).toHaveTextContent(/UNVERIFIED on our tenant/);
     expect(real.textContent).toContain(MODE_LINES.real);
-    expect(real).toHaveTextContent(/Only the Privilege gateway card at the top can leave loopback, and only when its settings keys are set/); // not "no outbound network"
+    expect(real).toHaveTextContent(/nothing leaves this machine, so the Privilege gateway card cannot reach a gateway/); // the lab blocks all outbound traffic (netguard), and nothing allows a gateway origin
+    expect(real.textContent).not.toMatch(/can leave loopback|calls? a real gateway/);
     expect(screen.getByTestId("mode")).toHaveAttribute("title", "Mode: live (local engine, loopback)");
     await userEvent.click(screen.getByTestId("mode-modal-ok"));
     for (const t of TABS) { await tab(t.label); expect(screen.getByTestId("mode")).toHaveTextContent("Live"); expect(screen.queryByTestId("mode-modal")).toBeNull(); }
@@ -118,6 +122,8 @@ describe("shell", () => {
     cleanup(); render(<App />);
     await waitFor(() => expect(screen.getByTestId("mode")).toHaveTextContent("Live"), T);
     expect((await screen.findByTestId("mode-modal", {}, T)).getAttribute("data-mode")).toBe("real"); // a remembered Live opens on the REAL modal
+    await userEvent.click(screen.getByTestId("mode-modal-ok"));
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
 
   it("the shell bar comes first, then main with no banner; the nav pill marks the current section and the URL hash follows", async () => {

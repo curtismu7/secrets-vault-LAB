@@ -87,7 +87,7 @@ If the port is taken:
 
 ## Mock and live modes
 
-The toggle in the header switches between them on every page, and the modal the page opens on shows the same mode (once per mode per browser session; Got it or Esc closes it). **Mock** reads the generated tables (recorded as one person per scenario; the "Acting as" list shows that person and is off) and refuses every write with 409. **Live** drives the real local engine on your own actions as the person you pick; the lab clock, the key provider, the targets, the grants and Reset are live controls. Both are loopback-only with zero outbound network. The toggle's **Real** is Live plus one hop to the Privilege gateway (the Privilege gateway card, see "Real mode" at the end): the vault, the grants and the backend are the lab's own engine in both modes.
+The toggle in the header switches between them on every page, and the modal the page opens on shows the same mode (once per mode per browser session; Got it or Esc closes it). **Mock** reads the generated tables (recorded as one person per scenario; the "Acting as" list shows that person and is off) and refuses every write with 409. **Live** drives the real local engine on your own actions as the person you pick; the lab clock, the key provider, the targets, the grants and Reset are live controls. Both are loopback-only with zero outbound network. The toggle's **Real** is Live plus the Privilege gateway card (see "Real mode" at the end), which cannot reach a gateway today because netguard blocks all outbound traffic: the vault, the grants and the backend are the lab's own engine in both modes.
 
 ## Health, doctor and reset
 
@@ -151,9 +151,12 @@ Owner: the Ping demo owner. Licence: MIT (see `LICENSE`). Report problems to the
 
 ## Real mode: through the PingOne Privilege gateway
 
-Real mode here is one live call through the SE PingOne Privilege gateway
+Real mode here is designed as one live call through the SE PingOne Privilege gateway
 (the gateway host is in the shared settings file) with an agent access key from the shared
-settings file (`~/Development/.env`, or the file `STANDALONE_ENV` names).
+settings file (`~/Development/.env`, or the file `STANDALONE_ENV` names). **Today it cannot
+reach the gateway:** the server installs netguard, which blocks every outbound connection, and
+nothing allows the gateway's origin, so the check answers unreachable. The rest of this section
+describes the design.
 
 **Privilege objects this lab uses:**
 
