@@ -3,7 +3,7 @@
 export const TITLE = 'Secrets Vault LAB';
 export const RELEASE = '2026-11-02';
 export const CLAIM_LABEL = 'Ping release claim, UNVERIFIED on our tenant';
-export const INTRO = 'Two claims about secrets. The User Vault: a private credential store per person, injected into that person\'s backend calls at request time, so the backend sees who actually acted, with no administrator override. Secret Store Management: one inventory and one read/write policy over five enterprise secret managers, without becoming another copy of them. Source: the Ping ID4AI Workforce H2 2026 deck, slides 42 and 43 (and 36, 35).';
+export const INTRO = 'Two claims about secrets, answering two problems {{castBrand}} has. The User Vault: a private credential store per person, injected into that person\'s backend calls at request time, so the backend sees who actually acted, with no administrator override. Secret Store Management: one inventory and one read/write policy over five enterprise secret managers, without becoming another copy of them. Source: the Ping ID4AI Workforce H2 2026 deck, slides 42 and 43 (and 36, 35).';
 
 export const BANNER = {
   mock: `SIMULATED, MOCK mode: tables generated from the lab's own vault and secret-store engine and read-only. Every product claim is a ${CLAIM_LABEL} (release ${RELEASE}). No real secret manager, key service, gateway, backend or tenant is touched, and every credential shown or hidden here is a lab-labelled mock.`,
