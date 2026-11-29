@@ -198,7 +198,7 @@ export default function App() {
               {tab === "injection" && <InjectionTab {...props} />}
               {tab === "stores" && <StoresTab {...props} />}
               {tab === "governance" && <GovernanceTab {...props} />}
-              {tab === "diagram" && <DiagramTab vertical={vertical} resetSignal={resetSignal} />}
+              {tab === "diagram" && <DiagramTab vertical={vertical} resetSignal={resetSignal} last={lab.last} />}
               {tab === "talk" && <TalkTrack talk={story.talkTrack} />}
               {mode === "live" && LIVE_TABS.includes(tab) && <LastAction last={lab.last} />}
               {LIVE_TABS.includes(tab) && <RunObs source={mode === "live" ? "real" : "mock"} vertical={vertical} scenarioId={lab.scenario?.id} check={check} />}
