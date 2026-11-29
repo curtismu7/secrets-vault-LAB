@@ -24,8 +24,8 @@ try {
   const { server, url } = await startHttpServer({ port: 0, host: '127.0.0.1', app: createApp({ health }) });
   try {
     const base = url.replace(/\/$/, ''); const H = (actor) => ({ 'content-type': 'application/json', origin: base, 'x-workspace': 'doctor', 'x-lab-actor': actor });
-    const post = async (p, actor, b) => (await fetch(base + p, { method: 'POST', headers: H(actor), body: JSON.stringify({ mode: 'live', vertical: 'finance', ...b }) })).json();
-    const cast = (await (await fetch(`${base}/api/story?vertical=finance`)).json()).cast;
+    const post = async (p, actor, b) => (await fetch(base + p, { method: 'POST', headers: H(actor), body: JSON.stringify({ mode: 'live', vertical: 'airlines', ...b }) })).json();
+    const cast = (await (await fetch(`${base}/api/story?vertical=airlines`)).json()).cast;
     const made = await post('/api/vault/entries', cast.castUser, { entry: { name: 'doctor', targetId: cast.castT1, shape: 'bearer', generate: true } });
     const id = made.result.entryId;
     const used = await post('/api/gateway/call', cast.castUser, { call: { targetId: cast.castT1, as: 'per-user', operation: 'read_summary' } });

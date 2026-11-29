@@ -206,7 +206,7 @@
     {
       "id": "try-no-override",
       "label": "Scenario 3: Nobody else can read it, not even an administrator",
-      "description": "maya.chen has an entry. Another user, the administrator, the auditor and support each try to act on it, and each is forced into their own, empty, vault: not found. Naming an owner is refused.",
+      "description": "emma.hartley has an entry. Another user, the administrator, the auditor and support each try to act on it, and each is forced into their own, empty, vault: not found. Naming an owner is refused.",
       "group": "try-it",
       "action": {
         "type": "route",
@@ -390,7 +390,7 @@
     {
       "id": "S03",
       "title": "Nobody else can read it, not even an administrator",
-      "say": "maya.chen has an entry. Another user, the administrator, the auditor and support each try to act on it, and each is forced into their own, empty, vault: not found. Naming an owner is refused."
+      "say": "emma.hartley has an entry. Another user, the administrator, the auditor and support each try to act on it, and each is forced into their own, empty, vault: not found. Naming an owner is refused."
     },
     {
       "id": "S04",

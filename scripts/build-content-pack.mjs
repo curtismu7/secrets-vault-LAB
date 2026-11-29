@@ -12,7 +12,7 @@ const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 
 const UNV = 'Ping release claim, UNVERIFIED on our tenant.';
 
 export function buildPack() {
-  const story = buildStory(DEFAULT_CAST, 'finance');
+  const story = buildStory(DEFAULT_CAST, 'airlines');
   const sid = (n) => `S${String(n).padStart(2, '0')}`;
   const terms = {
     'own-vault': ['user-vault', 'request-time-injection', 'merge-edit'], 'staged-delete': ['staged-delete', 'lab-clock', 'bounds'], 'no-override': ['self-service', 'user-vault'],

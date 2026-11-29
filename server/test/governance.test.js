@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { scopeMatches, scopeProblem, allowed } from '../src/policy.js';
+import { VERTICALS } from '../src/cast.js';
 import { C, U1, U2, ADMIN, AUD, SUP, code, newEngine, run } from './helpers.js';
 
 const AWSP = C.castAwsPrefix; const AWS = `aws:${AWSP}/db-admin`;
@@ -174,8 +175,8 @@ test('a value that leaks into the AUDIT trail or a sync report is found too (eve
 });
 
 test('the state every role is shown, for every vertical, never carries a provider value, a connection credential, a vault secret or a shared service account value', () => {
-  for (const v of ['finance', 'health', 'retail']) {
-    const e = newEngine(); const c = e.cast; e.trace = null;
+  for (const v of ['airlines', 'finance', 'health', 'retail']) {
+    const e = newEngine(VERTICALS[v]); const c = e.cast; e.trace = null;
     const id = run(e, 'vaultCreate', c.castUser, { entry: { name: 'v', targetId: c.castT1, shape: 'bearer', secret: { token: `typed-token-for-${v}-0123456789` } } }).result.entryId;
     run(e, 'gatewayCall', c.castUser, { call: { targetId: c.castT1, as: 'per-user', entryId: id, operation: 'read_summary' } });
     const text = [...e.roster.keys()].map((who) => JSON.stringify(e.snapshot(e.roster.get(who)))).join('\n') + e.dump();

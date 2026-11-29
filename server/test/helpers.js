@@ -4,10 +4,10 @@ import { createApp, startHttpServer } from '../src/app.js';
 import { createHealth } from '../src/health.js';
 import { createWorkspaces } from '../src/workspaces.js';
 import { Engine } from '../src/engine.js';
-import { VERTICALS } from '../src/cast.js';
+import { DEFAULT_CAST, DEFAULT_VERTICAL } from '../src/cast.js';
 import { perform } from '../src/actions.js';
 
-export const C = VERTICALS.finance;
+export const C = DEFAULT_CAST;
 // A deterministic random source for tests that need to count or compare (never used in the app itself).
 export function seqRand(tag = 't') { let i = 0; return (n) => { const out = Buffer.alloc(n); let at = 0; while (at < n) { createHash('sha256').update(`${tag}${i++}`).digest().copy(out, at, 0, Math.min(32, n - at)); at += 32; } return out; }; }
 export const newEngine = (cast = C, o = {}) => new Engine(cast, o);
@@ -17,7 +17,7 @@ export const ALL = [U1, U2, ADMIN, AUD, SUP];
 // run an op through the same dispatch the API uses
 export const run = (e, op, actorId, params) => perform(e, op, e.roster.get(actorId), params);
 export const code = (r) => (r.ok ? 'ok' : r.code);
-export const mk = (e, actorId, o = {}) => { const r = run(e, 'vaultCreate', actorId, { entry: { name: 'Ledger bearer', targetId: C.castT1, shape: 'bearer', generate: true, ...o } }); if (!r.ok) throw new Error(`create failed: ${r.code}`); return r.result.entryId; };
+export const mk = (e, actorId, o = {}) => { const r = run(e, 'vaultCreate', actorId, { entry: { name: `${C.castT1} bearer`, targetId: C.castT1, shape: 'bearer', generate: true, ...o } }); if (!r.ok) throw new Error(`create failed: ${r.code}`); return r.result.entryId; };
 
 export async function withServer(fn, { configFile = '/nonexistent/customer.config.json', workspaces = createWorkspaces(), webDist, table, env, runLog } = {}) {
   const health = createHealth({ runChecks: async () => [], intervalMs: 3_600_000 });
@@ -29,7 +29,7 @@ const hdr = (url, actor, extra = {}) => ({ 'content-type': 'application/json', o
 export const post = (url, path, body, actor = U1, headers = {}) => fetch(`${url}${path}`, { method: 'POST', headers: hdr(url, actor, headers), body: JSON.stringify(body) });
 export const put = (url, path, body, actor = U1, headers = {}) => fetch(`${url}${path}`, { method: 'PUT', headers: hdr(url, actor, headers), body: JSON.stringify(body) });
 export const get = (url, path, actor = U1, headers = {}) => fetch(`${url}${path}`, { headers: { ...(actor ? { 'x-lab-actor': actor } : {}), ...headers } });
-export const live = (extra = {}) => ({ mode: 'live', vertical: 'finance', ...extra });
+export const live = (extra = {}) => ({ mode: 'live', vertical: DEFAULT_VERTICAL, ...extra });
 
 // fetch cannot set Host; node:http can. The sweeps open thousands of short connections while other test files run in parallel, so a connection that is
 // reset or refused BEFORE any answer is retried (these requests change no state: they probe paths and answer fixed errors); an answer is never retried.

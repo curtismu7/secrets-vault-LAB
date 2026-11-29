@@ -44,7 +44,7 @@ test('the cap still refuses a NEW workspace for a real caller with 503 and a sta
   await withServer(async (url) => {
     assert.equal((await post(url, '/api/vault/entries', live({ entry: entry() }), U1, { 'x-workspace': 'one' })).status, 200);
     const r = await post(url, '/api/vault/entries', live({ entry: entry() }), U1, { 'x-workspace': 'two' });
-    assert.equal(r.status, 503); assert.equal((await r.json()).error, 'workspace_cap'); assert.ok(workspaces.peek('one', 'finance'));
+    assert.equal(r.status, 503); assert.equal((await r.json()).error, 'workspace_cap'); assert.ok(workspaces.peek('one', 'airlines'));
   }, { workspaces });
 });
 
