@@ -80,12 +80,10 @@ describe("shell", () => {
   it("says it is a Ping release claim, UNVERIFIED on our tenant, on every tab, in presenter mode too (the claim tag carries it now the banner is gone)", async () => {
     await mount();
     await userEvent.click(screen.getByTestId("mode-modal-ok"));
-    for (const t of TABS) {
-      await tab(t.label);
-      const tags = await screen.findAllByTestId("claim-tag", {}, T);
-      expect(tags.length).toBeGreaterThan(0);
-      expect(tags[0]).toHaveTextContent("Ping release claim, UNVERIFIED on our tenant");
-    }
+    const everyTagSaysIt = async () => { for (const tag of await screen.findAllByTestId("claim-tag", {}, T)) expect(tag).toHaveTextContent("Ping release claim, UNVERIFIED on our tenant"); };
+    for (const t of TABS) { await tab(t.label); await everyTagSaysIt(); }
+    await tab("User Vault"); await live(); await userEvent.click(await screen.findByTestId("mode-modal-ok")); // live() waits for a control on this tab; the claim stays on every tab in Live (REAL) too
+    for (const t of TABS) { await tab(t.label); await everyTagSaysIt(); }
     await tab("User Vault");
     await userEvent.keyboard("p");
     expect(screen.getByTestId("presenter-say")).toBeInTheDocument();
@@ -106,8 +104,8 @@ describe("shell", () => {
     const real = await screen.findByTestId("mode-modal");
     expect(real).toHaveAttribute("data-mode", "real"); expect(real).toHaveTextContent(/^REAL/); expect(real).toHaveTextContent(/Live, and still a simulation/); expect(real).toHaveTextContent(/UNVERIFIED on our tenant/);
     expect(real.textContent).toContain(MODE_LINES.real);
-    expect(real).toHaveTextContent(/nothing leaves this machine, so the Privilege gateway card cannot reach a gateway/); // the lab blocks all outbound traffic (netguard), and nothing allows a gateway origin
-    expect(real.textContent).not.toMatch(/can leave loopback|calls? a real gateway/);
+    expect(real).toHaveTextContent(/nothing leaves this machine, so the Privilege gateway card reaches only a gateway on 127\.0\.0\.1 or localhost and a remote one is blocked/); // netguard refuses non-loopback hosts only: server/test/netguardGateway.test.js pins both sides
+    expect(real.textContent).not.toMatch(/cannot reach a gateway|can leave loopback|calls? a real gateway/);
     expect(screen.getByTestId("mode")).toHaveAttribute("title", "Mode: live (local engine, loopback)");
     await userEvent.click(screen.getByTestId("mode-modal-ok"));
     for (const t of TABS) { await tab(t.label); expect(screen.getByTestId("mode")).toHaveTextContent("Live"); expect(screen.queryByTestId("mode-modal")).toBeNull(); }
@@ -131,6 +129,7 @@ describe("shell", () => {
     const bar = document.querySelector("header.shell-bar");
     expect(bar).not.toBeNull(); expect(document.querySelectorAll("header")).toHaveLength(1);
     expect(bar.nextElementSibling).toBe(document.querySelector("main"));
+    expect((await within(document.querySelector("main")).findAllByTestId("claim-tag", {}, T)).length).toBeGreaterThan(0); // the body is drawn, not only the bar's chip
     expect(screen.queryByTestId("banner")).toBeNull();
     expect(within(bar).getByRole("heading", { level: 1, name: "Secrets Vault LAB" })).toBeInTheDocument();
     expect(within(bar).getByTestId("mode-select")).toBeInTheDocument(); // the Mock / Real toggle sits in the bar's TopMenu
@@ -508,7 +507,7 @@ describe("inert text and the secret object", () => {
   });
 });
 
-const no401 = () => { expect(statuses.filter((x) => x.status === 401)).toEqual([]); expect(screen.queryByText(/Could not load the lab/)).toBeNull(); expect(screen.queryByTestId("boundary")).toBeNull(); expect(screen.getByTestId("mode")).toBeInTheDocument(); };
+const no401 = () => { expect(statuses.filter((x) => x.status === 401)).toEqual([]); expect(screen.queryByText(/Could not load the lab/)).toBeNull(); expect(screen.queryByTestId("boundary")).toBeNull(); expect(screen.getByTestId("mode")).toBeInTheDocument(); expect(within(document.querySelector("main")).getAllByTestId("claim-tag").length).toBeGreaterThan(0); /* the body is on screen, not only the header chip */ };
 const TAB_NAMES = ["User Vault", "Request-time injection", "Secret Stores", "Governance", "Diagram", "Talk track"];
 
 describe("S6: switching vertical, person, provider and mode never sends a stale person (no 401), never flashes an error, never blanks the page", () => {

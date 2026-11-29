@@ -64,7 +64,7 @@ Open http://localhost:7450/. Or in one step: `./scripts/run.sh` (installs and bu
 
 ## Settings file
 
-All standalone apps read one settings file, `~/Development/.env`, which must be mode 600. `STANDALONE_ENV` overrides its path. This lab needs none of it. It parses the file (`util.parseEnv`) and takes exactly one optional key; no other key from the file ever enters the server's environment:
+All standalone apps read one settings file, `~/Development/.env`, which must be mode 600. `STANDALONE_ENV` overrides its path. This lab needs none of it. The server's own settings (`server/src/settings.js`, `util.parseEnv`) take exactly one optional key, and no other key from the file ever enters the server's environment. The one other reader is the Real gateway check, which reads only the `SVL_GW_*` keys from the same file when you use it (see "Real mode"):
 
 - `SVL_LAB_MODE` (optional): `mock` (default) or `live`, the mode the page opens in. The header toggle switches per visit. A bare `MODE` in the shared file is ignored, because it may belong to another app.
 
@@ -87,7 +87,7 @@ If the port is taken:
 
 ## Mock and live modes
 
-The toggle in the header switches between them on every page, and the modal the page opens on shows the same mode (once per mode per browser session; Got it or Esc closes it). **Mock** reads the generated tables (recorded as one person per scenario; the "Acting as" list shows that person and is off) and refuses every write with 409. **Live** drives the real local engine on your own actions as the person you pick; the lab clock, the key provider, the targets, the grants and Reset are live controls. Both are loopback-only with zero outbound network. The toggle's **Real** is Live plus the Privilege gateway card (see "Real mode" at the end), which cannot reach a gateway today because netguard blocks all outbound traffic: the vault, the grants and the backend are the lab's own engine in both modes.
+The toggle in the header switches between them on every page, and the modal the page opens on shows the same mode (once per mode per browser session; Got it or Esc closes it). **Mock** reads the generated tables (recorded as one person per scenario; the "Acting as" list shows that person and is off) and refuses every write with 409. **Live** drives the real local engine on your own actions as the person you pick; the lab clock, the key provider, the targets, the grants and Reset are live controls. Both are loopback-only with zero outbound network. The toggle's **Real** is Live plus the Privilege gateway card (see "Real mode" at the end), which can only reach a gateway running on this machine (127.0.0.1 or localhost), because netguard blocks every non-loopback host and a remote gateway is refused: the vault, the grants and the backend are the lab's own engine in both modes.
 
 ## Health, doctor and reset
 
@@ -153,10 +153,11 @@ Owner: the Ping demo owner. Licence: MIT (see `LICENSE`). Report problems to the
 
 Real mode here is designed as one live call through the SE PingOne Privilege gateway
 (the gateway host is in the shared settings file) with an agent access key from the shared
-settings file (`~/Development/.env`, or the file `STANDALONE_ENV` names). **Today it cannot
-reach the gateway:** the server installs netguard, which blocks every outbound connection, and
-nothing allows the gateway's origin, so the check answers unreachable. The rest of this section
-describes the design.
+settings file (`~/Development/.env`, or the file `STANDALONE_ENV` names). **Today it can only
+reach a gateway on this machine:** the server installs netguard, which blocks every non-loopback
+connection, so a gateway on `127.0.0.1` or `localhost` (http is accepted there) is reachable and
+the SE gateway, or any remote host, is refused: the check answers unreachable. The rest of this
+section describes the design.
 
 **Privilege objects this lab uses:**
 

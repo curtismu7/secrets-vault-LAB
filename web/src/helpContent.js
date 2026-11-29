@@ -19,7 +19,7 @@ export const HELP_SECTIONS = [
     body: [
       "Mock (default): read-only tables from seven scripted scenarios run through the lab's own engine; every write is refused with 409.",
       "Live: the same engine acts on your own actions, as the person you pick in Acting as (the lab has no sign-in: try the wrong person — nobody else can read your vault, not even an administrator). Real AES-256-GCM seals every value; five mock secret managers hold real state; the lab clock (+1 minute ... +7 days) makes the 24-hour purge and the nightly 02:00 re-sync run for real.",
-      "Real is Live plus the Privilege gateway check card. It is designed to make one tools/list through the SE Privilege gateway with an agent access key, then one tools/call probe of a tool no policy grants, but the lab blocks all outbound traffic (netguard), so today it cannot reach a gateway. The vault, the grants and the backend stay the lab's own engine in both modes. Nothing here was run against a real gateway — Real was exercised only against an in-process fake."
+      "Real is Live plus the Privilege gateway check card. It is designed to make one tools/list through the SE Privilege gateway with an agent access key, then one tools/call probe of a tool no policy grants, but netguard blocks every non-loopback host, so the card can only reach a gateway running on this machine (127.0.0.1 or localhost) and a remote gateway is blocked. The vault, the grants and the backend stay the lab's own engine in both modes. Nothing here was run against a real gateway — Real was exercised only against an in-process fake."
     ]
   },
   {

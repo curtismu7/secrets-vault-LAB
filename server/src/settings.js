@@ -1,6 +1,6 @@
 // The one shared settings file (rulebook): ~/Development/.env, or the path in STANDALONE_ENV. Every standalone app reads it, so it
-// holds other apps' keys too. This lab takes ONLY the key listed below and ignores everything else: nothing else from the file
-// ever enters the server's environment, and no value is printed. Read only; the lab never writes it.
+// holds other apps' keys too. The server's settings take ONLY the key listed below and ignore everything else: nothing else from the file
+// ever enters the server's environment, and no value is printed. Read only; the lab never writes it. (The Real gateway check, app.js realDoorFrom, separately reads the SVL_GW_* lines of the same file.)
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
