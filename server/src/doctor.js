@@ -46,16 +46,16 @@ export async function runChecks({ env = process.env, table = MOCK_TABLE } = {}) 
   add('mock-table', JSON.stringify(fresh) === JSON.stringify(table) ? 'pass' : 'fail', JSON.stringify(fresh) === JSON.stringify(table) ? 'the mock table matches the engine' : 'the mock table drifts from the engine (run npm run mock-table)');
 
   // The engine, computed now: real AES-GCM round trip, a vault entry that opens, and the no-copy search finding nothing and finding a planted copy.
-  const e = new Engine(VERTICALS.finance);
-  const u = e.roster.get(VERTICALS.finance.castUser);
-  const made = e.vaultCreate(u, { name: 'doctor', targetId: VERTICALS.finance.castT1, shape: 'bearer', generate: true });
-  const call = e.gatewayCall(u, { targetId: VERTICALS.finance.castT1, as: 'per-user', entryId: made.entryId, operation: 'read_summary' });
+  const e = new Engine(VERTICALS.airlines);
+  const u = e.roster.get(VERTICALS.airlines.castUser);
+  const made = e.vaultCreate(u, { name: 'doctor', targetId: VERTICALS.airlines.castT1, shape: 'bearer', generate: true });
+  const call = e.gatewayCall(u, { targetId: VERTICALS.airlines.castT1, as: 'per-user', entryId: made.entryId, operation: 'read_summary' });
   const proof = e.noCopyProof();
   const ok = call.backendView.principal === u.id && proof.valuesFound === 0 && proof.selfTest.detected && proof.valuesChecked > PROVIDER_IDS.length;
   add('vault-cycle', ok ? 'pass' : 'fail', ok ? `a sealed entry unsealed for a gateway call and the backend logged the real user; the no-copy search checked ${proof.valuesChecked} values, found ${proof.valuesFound}, and found a planted copy` : 'the vault cycle or the no-copy proof did not hold');
 
   const text = JSON.stringify(rawStory());
-  const holes = unfilled(text, VERTICALS.finance);
+  const holes = unfilled(text, VERTICALS.airlines);
   add('story-tokens', holes.length ? 'fail' : 'pass', holes.length ? `unfilled {{tokens}}: ${[...new Set(holes)].join(', ')}` : 'every {{cast}} token is filled');
   const badVert = Object.entries(VERTICALS).filter(([, v2]) => unfilled(text, v2).length).map(([k]) => k);
   add('verticals', badVert.length ? 'fail' : 'pass', badVert.length ? `verticals missing a token: ${badVert.join(', ')}` : `${Object.keys(VERTICALS).length} vertical packs fill every token`);
@@ -65,10 +65,10 @@ export async function runChecks({ env = process.env, table = MOCK_TABLE } = {}) 
   add('story-hosts', hosts.length ? 'fail' : 'pass', hosts.length ? `non-reserved hosts: ${hosts.join(', ')}` : 'every host in the story data is .invalid or .example');
   const keys = scanKeys(filled); const creds = stories.filter((st) => JSON.stringify(maskDeep(st)) !== JSON.stringify(st)); // the response mask would change it
   add('story-keys', keys.length || creds.length ? 'fail' : 'pass', keys.length || creds.length ? 'credential-shaped text in the story data' : 'no credential-shaped value anywhere in the story data');
-  const story = buildStory(VERTICALS.finance, 'finance');
+  const story = buildStory(VERTICALS.airlines, 'airlines');
   add('masking', JSON.stringify(maskDeep(story)) === JSON.stringify(story) ? 'pass' : 'fail', 'the response mask leaves the story untouched (it only changes credential-shaped values)');
   const dmask = DIAGRAM_NAMES.every((n) => Object.values(VERTICALS).every((c) => { const d = buildDiagram(c, n); return JSON.stringify(maskDeep(d)) === JSON.stringify(d); }));
-  add('diagrams', dmask && DIAGRAM_NAMES.every((n) => buildDiagram(VERTICALS.finance, n).steps.length > 0) ? 'pass' : 'fail', `${DIAGRAM_NAMES.length} diagram-studio/1 diagrams load and validate`);
+  add('diagrams', dmask && DIAGRAM_NAMES.every((n) => buildDiagram(VERTICALS.airlines, n).steps.length > 0) ? 'pass' : 'fail', `${DIAGRAM_NAMES.length} diagram-studio/1 diagrams load and validate`);
   const ng = await netguardSelfTest();
   add('netguard', ng.ok ? 'pass' : 'fail', ng.ok ? `blocked fetch, socket, socket-by-IP, dns lookup, dns resolve, udp send and udp connect to a non-loopback host (${ng.blocked}/7)` : ng.detail);
   add('tenant', 'pass', 'simulated only: no tenant, no credentials, no outbound network; every product claim is UNVERIFIED on our tenant');

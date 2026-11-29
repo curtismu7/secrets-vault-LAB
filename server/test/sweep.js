@@ -58,7 +58,7 @@ export async function sweepAll(url, v, id) {
     }
     { const u = new URL(url); const r = await rawHttp(`${url}/api/state?mode=live`, { headers: { host: ascii.replace(/[^A-Za-z0-9.:-]/g, '-') || 'x', 'x-lab-actor': U1 } }); texts.push(`HOST ${r.status} ${r.text} ${Object.values(r.headers).join(' ')} ${u.port}`); }
     // the mode, vertical and scenario fields themselves, on a write and a read
-    for (const body of [{ mode: v, vertical: 'finance', clock: { minutes: 1 } }, { mode: 'live', vertical: v, clock: { minutes: 1 } }, { mode: 'mock', vertical: 'finance', clock: { minutes: 1 } }, { mode: ['live', v], clock: {} }, { mode: { [v]: v } }]) {
+    for (const body of [{ mode: v, vertical: 'airlines', clock: { minutes: 1 } }, { mode: 'live', vertical: v, clock: { minutes: 1 } }, { mode: 'mock', vertical: 'airlines', clock: { minutes: 1 } }, { mode: ['live', v], clock: {} }, { mode: { [v]: v } }]) {
       const r = await post(url, '/api/clock', body, U1); texts.push(`MV ${r.status} ${await r.text()} ${[...r.headers.values()].join(' ')}`);
     }
     return texts;

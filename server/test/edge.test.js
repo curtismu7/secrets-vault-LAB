@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { U1, ADMIN, get, post, live, rawHttp, withServer } from './helpers.js';
+import { C, U1, ADMIN, get, post, live, rawHttp, withServer } from './helpers.js';
 import { MOCK_TABLE } from '../src/mockTable.js';
 
 const hunter = ['hunter', '2xyz'].join('');
@@ -78,7 +78,7 @@ test('the workspace-id middleware refuses a credential-looking id with 400 bad_w
     for (const id of ids) {
       const h = { 'x-workspace': id };
       const reads = ['/api/state?mode=live', '/api/vault/entries', '/api/vault/entries/vcr-0001', '/api/stores/secrets', '/api/governance'];
-      const writes = [['/api/vault/entries', live({ entry: { name: 'x', targetId: 'ledger-api', shape: 'bearer', generate: true } })], ['/api/gateway/call', live({ call: {} })], ['/api/clock', live({ clock: { minutes: 1 } })], ['/api/reset', {}], ['/api/proof/run', live({})], ['/api/policies', live({ grant: {} })], ['/api/stores/resync', live({})]];
+      const writes = [['/api/vault/entries', live({ entry: { name: 'x', targetId: C.castT1, shape: 'bearer', generate: true } })], ['/api/gateway/call', live({ call: {} })], ['/api/clock', live({ clock: { minutes: 1 } })], ['/api/reset', {}], ['/api/proof/run', live({})], ['/api/policies', live({ grant: {} })], ['/api/stores/resync', live({})]];
       for (const p of reads) { const r = await get(url, p, ADMIN, h); n += 1; assert.equal(r.status, 400, `${p} ${id.slice(0, 6)}`); assert.equal(await r.text(), '{"error":"bad_workspace"}'); }
       for (const [p, b] of writes) { const r = await post(url, p, b, ADMIN, h); n += 1; assert.equal(r.status, 400, `${p} ${id.slice(0, 6)}`); assert.equal(await r.text(), '{"error":"bad_workspace"}'); }
     }
@@ -95,7 +95,7 @@ test('the workspace-id middleware refuses a credential-looking id with 400 bad_w
 test('the response mask works on its own: credential-shaped text in the served Mock table is masked in values and in object keys, whatever key it sits under', async () => {
   const PW = ['pass', 'word'].join(''); const secret = hunter; const typed = `${PW} ${secret}`;
   const table = structuredClone(MOCK_TABLE);
-  const sc = table.verticals.finance.scenarios[0];
+  const sc = table.verticals.airlines.scenarios[0];
   sc.say = `see ${typed} here`; sc.state.probe = { notes: typed, name: typed, text: typed, [`${PW}: ${secret}`]: 1, list: [typed], hash: 'a'.repeat(64) };
   await withServer(async (url) => {
     const r = await get(url, '/api/state?mode=mock', U1); const t = await r.text();

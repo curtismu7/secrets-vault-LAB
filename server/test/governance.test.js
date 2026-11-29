@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { scopeMatches, scopeProblem, allowed } from '../src/policy.js';
+import { VERTICALS } from '../src/cast.js';
 import { C, U1, U2, ADMIN, AUD, SUP, code, newEngine, run } from './helpers.js';
 
 const AWSP = C.castAwsPrefix; const AWS = `aws:${AWSP}/db-admin`;
@@ -66,7 +67,8 @@ test('only an administrator edits grants; a grant takes effect at once and a rev
   assert.equal(code(read(e, SUP)), 'not_found');
   const g = grant(e, SUP, `aws:${AWSP}/**`, ['read']); assert.equal(g.ok, true);
   assert.equal(code(read(e, SUP)), 'ok');
-  assert.equal(code(read(e, SUP, `aws:${C.castAwsPrefix2}/scoring-token`)), 'not_found', 'the scope is honoured: another prefix is not covered');
+  assert.equal(code(read(e, SUP, `aws:${C.castAwsPrefix2}/pricing-token`)), 'not_found', 'the scope is honoured: another prefix is not covered');
+  { const other = newEngine(); assert.equal(grant(other, SUP, `aws:${C.castAwsPrefix2}/**`, ['read']).ok, true); assert.equal(code(read(other, SUP, `aws:${C.castAwsPrefix2}/pricing-token`)), 'ok', 'the other-prefix secret exists, so the not_found above is the scope, not a missing ref'); }
   assert.equal(code(read(e, U2)), 'not_found', 'the principal is honoured: someone else does not gain it');
   assert.equal(code(run(e, 'storeRotate', SUP, { ref: AWS })), 'access_denied', 'the actions are honoured: read does not give write');
   assert.equal(code(run(e, 'revoke', U1, { id: g.result.grantId })), 'forbidden_role');
@@ -174,8 +176,8 @@ test('a value that leaks into the AUDIT trail or a sync report is found too (eve
 });
 
 test('the state every role is shown, for every vertical, never carries a provider value, a connection credential, a vault secret or a shared service account value', () => {
-  for (const v of ['finance', 'health', 'retail']) {
-    const e = newEngine(); const c = e.cast; e.trace = null;
+  for (const v of ['airlines', 'finance', 'health', 'retail']) {
+    const e = newEngine(VERTICALS[v]); const c = e.cast; e.trace = null;
     const id = run(e, 'vaultCreate', c.castUser, { entry: { name: 'v', targetId: c.castT1, shape: 'bearer', secret: { token: `typed-token-for-${v}-0123456789` } } }).result.entryId;
     run(e, 'gatewayCall', c.castUser, { call: { targetId: c.castT1, as: 'per-user', entryId: id, operation: 'read_summary' } });
     const text = [...e.roster.keys()].map((who) => JSON.stringify(e.snapshot(e.roster.get(who)))).join('\n') + e.dump();

@@ -42,7 +42,7 @@ export function allowed(policies, principal, action, provider, path) {
   return policies.some((g) => g.principal === principal && g.actions.includes(action) && scopeMatches(g.scope, provider, path));
 }
 
-// The grants the lab starts with (names from the cast). The admin can write (rotate) the Payments estate but not read it: separation, on purpose.
+// The grants the lab starts with (names from the cast). The admin can write (rotate) the first AWS estate but not read it: separation, on purpose.
 export function defaultGrants(c) {
   const g = (principal, scope, actions) => ({ principal, scope, actions });
   return [

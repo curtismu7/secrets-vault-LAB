@@ -181,10 +181,10 @@ test('the finding: the entry name, the notes and an update carrying the payloads
   await withServer(async (url) => {
     for (const [i, p] of ALL.entries()) {
       const ws = { 'x-workspace': `fin${i}` };
-      const r = await post(url, '/api/vault/entries', live({ entry: { targetId: 'ledger-api', shape: 'bearer', name: p, secret: { token: TOK } } }), U1, ws);
+      const r = await post(url, '/api/vault/entries', live({ entry: { targetId: C.castT1, shape: 'bearer', name: p, secret: { token: TOK } } }), U1, ws);
       const body = await r.text();
       assert.equal(r.status, 400, JSON.stringify(p)); assert.ok(body.includes('"credential_shaped_text"'), body.slice(0, 120)); assert.ok(!has(body), `name refused: ${JSON.stringify(p)}`);
-      const n = await post(url, '/api/vault/entries', live({ entry: { targetId: 'ledger-api', shape: 'bearer', name: 'ok name', notes: p, secret: { token: TOK } } }), U1, ws);
+      const n = await post(url, '/api/vault/entries', live({ entry: { targetId: C.castT1, shape: 'bearer', name: 'ok name', notes: p, secret: { token: TOK } } }), U1, ws);
       const nb = await n.text();
       assert.equal(n.status, 200, JSON.stringify(p)); assert.ok(!has(nb) && nb.includes('[masked:'), `notes masked: ${JSON.stringify(p)} ${nb.slice(0, 200)}`);
       const entryId = JSON.parse(nb).result.entryId;
@@ -227,7 +227,7 @@ test('hop panes: every field of the request echo is shown MASKED, including path
 
 test('refused whole, masked before cut: a name of 80 characters is kept, 81 refused; notes of 200 kept, 201 refused; a credential near the end is masked, never half shown or silently cut', async () => {
   await withServer(async (url) => {
-    const create = (entry, ws) => post(url, '/api/vault/entries', live({ entry: { targetId: 'ledger-api', shape: 'bearer', generate: true, ...entry } }), U1, { 'x-workspace': ws });
+    const create = (entry, ws) => post(url, '/api/vault/entries', live({ entry: { targetId: C.castT1, shape: 'bearer', generate: true, ...entry } }), U1, { 'x-workspace': ws });
     const n80 = `${'abcd '.repeat(15)}abcde`; assert.equal(n80.length, 80);
     assert.equal((await create({ name: n80 }, 'len-a')).status, 200); assert.equal((await create({ name: `${n80}z` }, 'len-b')).status, 400);
     const notes200 = `${'abcd '.repeat(39)}abcde`; assert.equal(notes200.length, 200);

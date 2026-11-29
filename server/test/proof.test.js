@@ -83,7 +83,7 @@ test('the cap also stops an UPDATE that grows a credential past it (refused whol
 
 test('over HTTP: a big workspace answers GET /api/state promptly and /api/health stays responsive while POST /api/proof/run works in slices; the next read shows the result', async () => {
   await withServer(async (url, { workspaces }) => {
-    const e = workspaces.engine('big', 'finance', C); fill(e, 300);
+    const e = workspaces.engine('big', 'airlines', C); fill(e, 300);
     // The work bound is a count, not a clock: a big workspace's read does NOT run the search (skipped), and the slice tests above count the yields.
     const st = await (await get(url, '/api/state?mode=live', U1, { 'x-workspace': 'big' })).json();
     assert.equal(st.state.proof.skipped, true);

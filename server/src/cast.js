@@ -1,5 +1,5 @@
 // {{token}} templating for the story and catalog data. customer.config.json (optional, git-ignored) overrides brand, host and the first user.
-// Tokens are filled from one of three vertical packs. A test fails on any token a pack does not define.
+// Tokens are filled from one of four vertical packs (airlines is the default). A test fails on any token a pack does not define.
 // Every person, agent, backend, store container and host in a pack is synthetic: only .example hosts, no real company, tenant or account.
 import fs from 'node:fs';
 import { scanHosts } from './safety.js';
@@ -9,6 +9,12 @@ const MAX_CAST = 40;
 const ID = /^[a-z0-9.-]{1,40}$/;
 
 export const VERTICALS = {
+  airlines: {
+    castBrand: 'AirGuard Airlines', castHost: 'airguard', castUser: 'emma.hartley', castUser2: 'noah.reyes', castAdmin: 'priya.nair', castAuditor: 'dana.olsen', castSupport: 'grace.okafor',
+    castAgent: 'passenger-chat-agent', castT1: 'crew-api', castT2: 'loyalty-api', castT3: 'manifest-api', castT4: 'pss-gateway',
+    castOrg: 'airguard-org', castFolder: 'operations', castProject: 'crew-rostering', castFolder2: 'revenue', castProject2: 'fare-pricing',
+    castKv: 'kv-ops-prod', castKv2: 'kv-revenue-prod', castSafe: 'Ops-Prod', castSafe2: 'Revenue-Prod', castDelFolder: 'Airline', castDelSub: 'Crew', castAwsPrefix: 'prod/ops', castAwsPrefix2: 'prod/revenue',
+  },
   finance: {
     castBrand: 'Fabrikam Bank', castHost: 'fabrikam', castUser: 'maya.chen', castUser2: 'omar.reyes', castAdmin: 'sam.jones', castAuditor: 'lee.park', castSupport: 'ana.silva',
     castAgent: 'refund-assistant', castT1: 'ledger-api', castT2: 'cards-api', castT3: 'reports-api', castT4: 'partner-gateway',
@@ -28,7 +34,7 @@ export const VERTICALS = {
     castKv: 'kv-commerce-prod', castKv2: 'kv-supply-prod', castSafe: 'Commerce-Prod', castSafe2: 'Supply-Prod', castDelFolder: 'Commerce', castDelSub: 'Checkout', castAwsPrefix: 'prod/commerce', castAwsPrefix2: 'prod/supply',
   },
 };
-export const DEFAULT_VERTICAL = 'finance';
+export const DEFAULT_VERTICAL = 'airlines';
 export const DEFAULT_CAST = VERTICALS[DEFAULT_VERTICAL];
 
 export const unfilled = (text, cast) => [...String(text).matchAll(TOKEN)].map((m) => m[1]).filter((k) => !Object.hasOwn(cast, k));

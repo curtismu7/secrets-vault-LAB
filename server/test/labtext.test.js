@@ -25,5 +25,5 @@ test('the lab\'s own answers (hops, views, tables, story, diagrams, Mock state) 
     for (const v of Object.keys(VERTICALS)) for (const p of [`/api/story?vertical=${v}`, `/api/diagram?vertical=${v}`, `/api/state?mode=mock&vertical=${v}`]) note(p, await (await fetch(url + p, { headers: { 'x-lab-actor': VERTICALS[v].castUser } })).text());
   });
   assert.deepEqual([...seen].map(([k, w]) => `${w} :: ${k}`), []);
-  assert.equal(steps, 147, 'scripted steps replayed');
+  assert.equal(steps, 196, 'scripted steps replayed');
 });

@@ -51,7 +51,7 @@ const savedMode = () => { try { const m = window.localStorage.getItem(MODE_KEY);
 const rosterOf = (c) => [[c.castUser, "user"], [c.castUser2, "user"], [c.castAdmin, "admin"], [c.castAuditor, "auditor"], [c.castSupport, "support"]];
 
 export default function App() {
-  const [vertical, setVertical] = useState("finance");
+  const [vertical, setVertical] = useState("airlines");
   const [talkOpen, setTalkOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [story, setStory] = useState(null);
@@ -151,7 +151,7 @@ export default function App() {
         </nav>
         <TopMenu
           mode={{ value: mode === "live" || mode === "real" ? "real" : "mock", onChange: switchSource, realAvailable: true }}
-          vertical={{ value: vertical, onChange: setVertical, options: story ? story.verticals : ["finance"] }}
+          vertical={{ value: vertical, onChange: setVertical, options: story ? story.verticals : ["airlines"] }}
           theme={{ value: theme, onChange: pickTheme }}
           fontSize={{ value: fontStep, onChange: setFontStep }}
           present={{ active: presenter, onToggle: () => setPresenter((v) => !v), label: "Presenter (P)" }}

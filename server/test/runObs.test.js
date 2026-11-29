@@ -83,12 +83,12 @@ test('every recorded scenario of every vertical has a Mock record that passes th
       }
     }
     // no scenario named: the first one
-    assert.equal((await record(url)).record.runId, `table-finance-${MOCK_TABLE.verticals.finance.scenarios[0].id}`);
+    assert.equal((await record(url)).record.runId, `table-airlines-${MOCK_TABLE.verticals.airlines.scenarios[0].id}`);
   });
 });
 
 test('own-vault: each call is person, agent, gateway, then the backend, in that order; the injection is information, the backend logs who acted', async () => {
-  const rec = await mockRecord(MOCK_TABLE, 'finance', 'own-vault');
+  const rec = await mockRecord(MOCK_TABLE, 'airlines', 'own-vault');
   assert.deepEqual(rec.rows.filter((r) => r.origin !== 'not-logged').map((r) => r.layer), ['person', 'agent', 'gateway', 'resource', 'person', 'agent', 'gateway', 'resource', 'person', 'agent', 'gateway', 'resource']);
   const [, , inj, back] = rows(rec);
   assert.equal(inj.outcome, 'info'); assert.match(inj.message, /not a decision/); assert.deepEqual(inj.detail.headers, ['Authorization']);
@@ -103,21 +103,21 @@ test('own-vault: each call is person, agent, gateway, then the backend, in that 
 });
 
 test('a call the gateway turns away is refused, never a plain allow, and never reaches the backend', async () => {
-  const injection = await mockRecord(MOCK_TABLE, 'finance', 'injection-shapes');
+  const injection = await mockRecord(MOCK_TABLE, 'airlines', 'injection-shapes');
   const last = rows(injection).slice(-2);
   assert.deepEqual(last.map((r) => [r.layer, r.outcome]), [['person', 'info'], ['gateway', 'refused']]);
   assert.match(last[1].message, /never falls back to a shared account/);
   assert.equal(rows(injection).filter((r) => r.layer === 'resource').length, 4, 'four calls reached the backend; the fifth did not');
-  const staged = await mockRecord(MOCK_TABLE, 'finance', 'staged-delete');
+  const staged = await mockRecord(MOCK_TABLE, 'airlines', 'staged-delete');
   assert.deepEqual(rows(staged).map((r) => [r.layer, r.outcome]), [['person', 'info'], ['gateway', 'refused']]);
   assert.match(rows(staged)[1].message, /staged for deletion cannot be used/);
-  const override = await mockRecord(MOCK_TABLE, 'finance', 'no-override');
+  const override = await mockRecord(MOCK_TABLE, 'airlines', 'no-override');
   assert.deepEqual(rows(override).filter((r) => r.layer === 'gateway').map((r) => r.outcome), ['refused', 'refused'], 'another person\'s entry is not found, and naming an owner is not a field');
   assert.equal(rows(override).filter((r) => r.layer === 'resource').length, 0);
 });
 
 test('governed-read: the grant table allows, refuses (read and write are separate, default deny) and says so; an edit of the table is information', async () => {
-  const rec = await mockRecord(MOCK_TABLE, 'finance', 'governed-read');
+  const rec = await mockRecord(MOCK_TABLE, 'airlines', 'governed-read');
   const g = rows(rec);
   assert.deepEqual(g.map((r) => r.layer), Array(7).fill('privilege'));
   assert.deepEqual(g.map((r) => r.outcome), ['allowed', 'refused', 'refused', 'allowed', 'refused', 'info', 'allowed']);
@@ -130,7 +130,7 @@ test('governed-read: the grant table allows, refuses (read and write are separat
 });
 
 test('a scenario whose steps are no decision of these layers has no rows, and every layer says why', async () => {
-  const rec = await mockRecord(MOCK_TABLE, 'finance', 'nightly-resync');
+  const rec = await mockRecord(MOCK_TABLE, 'airlines', 'nightly-resync');
   assert.equal(rec.rows.length, 6); assert.ok(rec.rows.every((r) => r.origin === 'not-logged' && r.at === null));
   assert.deepEqual(rec.summary, { allowed: 0, refused: 0, blocked: 0, info: 0, unverified: 0 });
   assert.deepEqual(assertRunObservability(rec), []);
@@ -231,7 +231,7 @@ test('Live: each decision the engine makes is one stdout line, one run id per ac
     assert.ok(lines.every((l) => !/labtime=/.test(l) || /labtime=2026-11-02T09:/.test(l)));
     // nothing is written for a read, for a Mock table or for a caller the roster does not know
     const before = lines.length;
-    await get(url, '/api/state?mode=mock&vertical=finance', null); await get(url, '/api/state?mode=live', U1, W('obs-live'));
+    await get(url, '/api/state?mode=mock&vertical=airlines', null); await get(url, '/api/state?mode=live', U1, W('obs-live'));
     await act(url, 'obs-live', 'nobody', '/api/gateway/call', { call: { targetId: C.castT1, as: 'shared', operation: 'read_summary' } });
     assert.equal(lines.length, before);
     // Live decisions are not a Real record: with no gateway check there is nothing received, so nothing to show
@@ -259,7 +259,7 @@ test('hostile values never reach a line or a record: secret-shaped credentials, 
     await act(url, ws, U1, '/api/gateway/call', { call: { targetId: C.castT1, as: 'per-user', operation: bearer, entryId: apiKey } });
     await act(url, ws, U1, '/api/stores/read', { read: { ref: `aws:${basic}`, consumer: 'simulated-gateway' } });
     // the engine holds every secret above: none is in any line, and neither is a sealed byte or a provider value
-    const e = workspaces.peek(ws, 'finance');
+    const e = workspaces.peek(ws, 'airlines');
     const secrets = [bearer, apiKey, basic, ...e.providerValues()];
     for (const entry of e.s.vault[U1]) secrets.push(entry.sealed.ct, entry.sealed.n);
     const text = lines.join('\n');
@@ -405,7 +405,7 @@ test('the mode is stored on the run: a Real run is never answered in Mock and a 
     assert.equal((await record(url)).record.runId, first.runId);
     // back to Mock: the same run id gets a Mock record (never the Real run), and Real comes back with the Real run again
     await toMock(url);
-    const m = await record(url, `?runId=${first.runId}&vertical=finance&scenario=own-vault`);
+    const m = await record(url, `?runId=${first.runId}&vertical=airlines&scenario=own-vault`);
     assert.equal(m.record.source, 'mock'); assert.notEqual(m.record.runId, first.runId);
     assert.equal((await post(url, '/api/gateway-check', {}, null)).status, 409);
     await toReal(url);
@@ -448,7 +448,7 @@ test('a recorder that throws never breaks the run or the audit: the lab answers 
       assert.equal(r.status, 200); assert.equal((await r.json()).ok, true);
       const call = await act(url, 'obs-boom', U1, '/api/gateway/call', { call: { targetId: C.castT1, as: 'per-user', operation: 'read_summary' } });
       assert.equal(call.status, 200); assert.equal((await call.json()).result.backendView.principal, U1);
-      assert.ok(workspaces.peek('obs-boom', 'finance').s.audit.some((a) => a.action === 'gateway.call'), 'the audit trail has the call');
+      assert.ok(workspaces.peek('obs-boom', 'airlines').s.audit.some((a) => a.action === 'gateway.call'), 'the audit trail has the call');
       await toReal(url);
       const out = await check(url);
       assert.equal(out.listing.ok, true); assert.equal(out.runId, undefined, 'no run was kept, and the answer says nothing about one');
@@ -500,7 +500,7 @@ test('the route follows the server mode: Mock answers a Mock record, Real answer
   try {
     await withServer(async (url) => {
       assert.equal((await (await get(url, '/api/info', null)).json()).source, 'live', 'the server opens in Live');
-      for (const q of ['', '?vertical=finance&scenario=own-vault', '?runId=gw-000000-1']) {
+      for (const q of ['', '?vertical=airlines&scenario=own-vault', '?runId=gw-000000-1']) {
         const b = await record(url, q);
         assert.equal(b.record, null, q); assert.ok(!/Real yet|has run in Real|no longer kept/.test(b.message), `no Real wording: ${b.message}`);
         assert.match(b.message, /opened in Live.*Mode toggle/s);
@@ -587,7 +587,7 @@ test('the Real record and the stdout line do not depend on a declared caller id:
 });
 
 test('the layer reasons and the page say the lab\'s own audit trail can hold a refused entry for a step the scenario shows as refused, and that the panel shows only the gateway calls and grant decisions', async () => {
-  const rec = await mockRecord(MOCK_TABLE, 'finance', 'nightly-resync');
+  const rec = await mockRecord(MOCK_TABLE, 'airlines', 'nightly-resync');
   assert.match(rec.reasons.privilege, /audit trail \(Governance\) can hold a refused entry for a step the scenario list shows as refused.*only the gateway calls and the grant table's decisions/s);
   // the two cases the review named: no row for them, and the audit trail does hold a refused entry for each
   const aws = runScenario(C, scenarioList(C).find((x) => x.id === 'store-lifecycle'));
@@ -602,7 +602,7 @@ test('one failed write does not drop the rest of an action\'s lines; the answers
   const run = async (write) => {
     const workspaces = createWorkspaces(); let answers;
     await withServer(async (url) => { answers = await liveSession(url, 'obs-write'); }, { runLog: createRunLog({ write }), workspaces, env: { STANDALONE_ENV: NO_ENV } });
-    return { answers, audit: JSON.stringify(workspaces.peek('obs-write', 'finance').s.audit) };
+    return { answers, audit: JSON.stringify(workspaces.peek('obs-write', 'airlines').s.audit) };
   };
   const base = []; const baseline = await run((l) => base.push(l));
   assert.equal(base.length, 16);

@@ -14,7 +14,7 @@ import { visible } from "./safeText";
 import { forgetWorkspace, workspaceId } from "./workspace";
 import ErrorBoundary from "./components/ErrorBoundary";
 
-const C = VERTICALS.finance;
+const C = VERTICALS.airlines;
 let server; let base; const realFetch = globalThis.fetch; let seen = []; let statuses = [];
 let delay = () => 0;
 let override = () => null;
@@ -390,6 +390,19 @@ describe("the other tabs", () => {
     expect(t).toHaveTextContent(/five backend-credential|none, an app-wide static token/);
   });
 
+  it("the default is the airlines vertical: AirGuard Airlines, its people and targets, and no other brand or finance wording on the page", async () => {
+    await mount(); await live();
+    expect(screen.getByTestId("vertical-select")).toHaveValue("airlines");
+    await waitFor(() => expect(screen.getByTestId("actor")).toHaveValue(VERTICALS.airlines.castUser), T);
+    for (const name of ["User Vault", "Request-time injection", "Secret Stores", "Governance", "Talk track"]) {
+      await tab(name); await settled();
+      expect(wholePageText()).not.toMatch(/fabrikam|contoso|northwind|harbor|vellum|meridian|ledger|payments|refund|maya\.chen|sam\.jones|cards-api|partner-gateway/i);
+    }
+    await waitFor(() => expect(wholePageText()).toContain("AirGuard Airlines"), T);
+    await userEvent.selectOptions(screen.getByTestId("vertical-select"), "finance");
+    await tab("Talk track"); await waitFor(() => expect(wholePageText()).toContain("Fabrikam Bank"), T);
+  });
+
   it("the vertical switch reloads the cast: names change in the story and in the roster", async () => {
     await mount(); await live();
     await userEvent.selectOptions(screen.getByTestId("vertical-select"), "health");
@@ -475,12 +488,12 @@ describe("S6: switching vertical, person, provider and mode never sends a stale 
       await mount(); if (mode === "live") await live();
       for (const name of TAB_NAMES) {
         await tab(name);
-        for (const v of ["health", "retail", "finance"]) { await pick("vertical-select", v); await waitFor(() => expect(screen.getByTestId("vertical-select")).toHaveValue(v)); await settled(); no401(); }
-        await pick("vertical-select", "health"); await pick("vertical-select", "retail"); await pick("vertical-select", "finance"); // rapid: three switches without waiting
+        for (const v of ["health", "retail", "finance", "airlines"]) { await pick("vertical-select", v); await waitFor(() => expect(screen.getByTestId("vertical-select")).toHaveValue(v)); await settled(); no401(); }
+        await pick("vertical-select", "health"); await pick("vertical-select", "retail"); await pick("vertical-select", "airlines"); // rapid: three switches without waiting
         await settled(); no401();
         await waitFor(() => expect(screen.getByTestId("banner")).toHaveTextContent(mode === "live" ? /LIVE mode/ : /MOCK mode/), T);
       }
-      if (mode === "live") await waitFor(() => expect(screen.getByTestId("actor")).toHaveValue(VERTICALS.finance.castUser), T);
+      if (mode === "live") await waitFor(() => expect(screen.getByTestId("actor")).toHaveValue(VERTICALS.airlines.castUser), T);
       expect(statuses.filter((x) => x.status >= 400)).toEqual([]);
     });
   }
@@ -531,10 +544,10 @@ describe("double clicks, the on-demand proof and the administrator-only helpers"
 
   it("a big workspace shows 'not run' with a button; the button runs the proof on the server and the next read shows the result; a refusal never says the proof passed", async () => {
     await mount(); await live();
-    for (let i = 0; i < 110; i++) await realFetch(`${base}/api/vault/entries`, { method: "POST", headers: { "content-type": "application/json", origin: base, "x-lab-actor": C.castUser, "x-workspace": workspaceId() }, body: JSON.stringify({ mode: "live", vertical: "finance", entry: { name: `e${i}`, targetId: C.castT1, shape: "bearer", generate: true } }) });
+    for (let i = 0; i < 110; i++) await realFetch(`${base}/api/vault/entries`, { method: "POST", headers: { "content-type": "application/json", origin: base, "x-lab-actor": C.castUser, "x-workspace": workspaceId() }, body: JSON.stringify({ mode: "live", vertical: "airlines", entry: { name: `e${i}`, targetId: C.castT1, shape: "bearer", generate: true } }) });
     await tab("Governance"); await screen.findByTestId("policy-table", {}, T);
     await click("reset"); await screen.findByTestId("lab-clock", {}, T);
-    for (let i = 0; i < 110; i++) await realFetch(`${base}/api/vault/entries`, { method: "POST", headers: { "content-type": "application/json", origin: base, "x-lab-actor": C.castUser, "x-workspace": workspaceId() }, body: JSON.stringify({ mode: "live", vertical: "finance", entry: { name: `e${i}`, targetId: C.castT1, shape: "bearer", generate: true } }) });
+    for (let i = 0; i < 110; i++) await realFetch(`${base}/api/vault/entries`, { method: "POST", headers: { "content-type": "application/json", origin: base, "x-lab-actor": C.castUser, "x-workspace": workspaceId() }, body: JSON.stringify({ mode: "live", vertical: "airlines", entry: { name: `e${i}`, targetId: C.castT1, shape: "bearer", generate: true } }) });
     await pick("mode-select", "mock"); await pick("mode-select", "real");
     await waitFor(() => expect(screen.getByTestId("proof-skipped")).toHaveTextContent(/Run the proof now/), T);
     expect(screen.queryByTestId("proof-found")).toBeNull();
@@ -571,7 +584,7 @@ describe("Run observability (rule 27)", () => {
     expect(screen.getByTestId("ro-coverage-resource")).toHaveTextContent("Simulated"); expect(screen.getByTestId("ro-coverage-authorize")).toHaveTextContent("Not logged");
     const simulated = () => screen.getByTestId("ro-table").querySelectorAll('tr.ro-row[data-origin="simulated"]').length;
     expect(simulated()).toBe(12); expect(screen.getByTestId("ro-table").querySelectorAll("tr.ro-row").length).toBe(12 + 2); // two layers (Authorize, Privilege) say why they have no row
-    expect(asked()[0]).toMatch(/vertical=finance&scenario=own-vault/);
+    expect(asked()[0]).toMatch(/vertical=airlines&scenario=own-vault/);
     await click("scn-governed-read");
     await waitFor(() => expect(asked().at(-1)).toMatch(/scenario=governed-read/), T);
     await waitFor(() => expect(screen.getByTestId("ro-coverage-privilege")).toHaveTextContent("Simulated"), T);

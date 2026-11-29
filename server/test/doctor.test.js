@@ -24,7 +24,7 @@ test('the mode must be mock or live; mock is the default; a bare MODE (another a
 });
 
 test('a drifting Mock table fails the doctor and says how to fix it', async () => {
-  const bad = JSON.parse(JSON.stringify(MOCK_TABLE)); bad.verticals.finance.scenarios[0].state.vault.counters.sealed += 1;
+  const bad = JSON.parse(JSON.stringify(MOCK_TABLE)); bad.verticals.airlines.scenarios[0].state.vault.counters.sealed += 1;
   const c = (await runChecks({ table: bad })).find((x) => x.id === 'mock-table');
   assert.equal(c.level, 'fail'); assert.match(c.detail, /npm run mock-table/);
 });

@@ -18,13 +18,13 @@ test('the banner says it is simulated and a Ping claim UNVERIFIED on our tenant,
 test('every field is tagged: deck claim, lab reading or lab-invented (and this lab cites no console swagger name)', () => {
   assert.ok(FIELD_SOURCES.length >= 15);
   for (const f of FIELD_SOURCES) { assert.ok(['deck', 'reading', 'invented'].includes(f.source), f.field); assert.ok(f.note.length > 30); }
-  const story = buildStory(DEFAULT_CAST, 'finance');
+  const story = buildStory(DEFAULT_CAST, 'airlines');
   assert.ok(story.fieldSources.every((f) => f.sourceLabel));
   assert.ok(story.fieldSources.some((f) => f.sourceLabel === 'deck claim') && story.fieldSources.some((f) => f.sourceLabel === 'lab-invented'));
 });
 
 test('the story is the deck\'s claims (slides 42, 43 and the read-only 36), never says "door", and links slide 36 in text only', () => {
-  const s = buildStory(DEFAULT_CAST, 'finance');
+  const s = buildStory(DEFAULT_CAST, 'airlines');
   assert.ok(!/\bdoor\b/i.test(JSON.stringify(s)));
   assert.deepEqual([...new Set(CLAIMS.map((c) => c.slide))].sort(), [36, 42, 43]);
   assert.equal(s.claims.filter((c) => c.slide === 42).length, 5); assert.equal(s.claims.filter((c) => c.slide === 43).length, 4);

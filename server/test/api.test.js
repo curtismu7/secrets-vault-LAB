@@ -95,11 +95,11 @@ test('"not found" for another user\'s entry and for an entry that never existed 
 
 test('Mock mode is read-only: every write is 409, state comes from the recorded tables, a scenario is chosen by id, an unknown one falls back', async () => {
   await withServer(async (url) => {
-    for (const [p, b] of [['/api/vault/entries', { entry: entry() }], ['/api/clock', { clock: { minutes: 5 } }], ['/api/stores/resync', {}], ['/api/policies', { grant: {} }], ['/api/vault/keys', { key: {} }]]) assert.equal((await post(url, p, { mode: 'mock', vertical: 'finance', ...b })).status, 409, p);
-    const s = await (await get(url, '/api/state?mode=mock&vertical=finance&scenario=staged-delete', null)).json();
+    for (const [p, b] of [['/api/vault/entries', { entry: entry() }], ['/api/clock', { clock: { minutes: 5 } }], ['/api/stores/resync', {}], ['/api/policies', { grant: {} }], ['/api/vault/keys', { key: {} }]]) assert.equal((await post(url, p, { mode: 'mock', vertical: 'airlines', ...b })).status, 409, p);
+    const s = await (await get(url, '/api/state?mode=mock&vertical=airlines&scenario=staged-delete', null)).json();
     assert.equal(s.mode, 'mock'); assert.equal(s.scenario.id, 'staged-delete'); assert.equal(s.scenarios.length, 7);
     for (const bad of ['__proto__', 'constructor', 'nope']) { const r = await get(url, `/api/state?mode=mock&scenario=${bad}`, null); assert.equal(r.status, 404, bad); assert.deepEqual(await r.json(), { error: 'unknown_scenario' }); }
-    assert.equal((await (await get(url, '/api/state?mode=mock', null)).json()).scenario.id, MOCK_TABLE.verticals.finance.scenarios[0].id, 'no scenario named: the first');
+    assert.equal((await (await get(url, '/api/state?mode=mock', null)).json()).scenario.id, MOCK_TABLE.verticals.airlines.scenarios[0].id, 'no scenario named: the first');
     assert.equal((await get(url, '/api/state?mode=prod', null)).status, 400);
     assert.equal((await post(url, '/api/clock', { mode: 'prod', clock: { minutes: 5 } })).status, 400);
   });
@@ -240,7 +240,7 @@ test('zero outbound network attempts across the whole API in both modes (the gua
   await withServer(async (url) => {
     for (const mode of ['mock', 'live']) {
       await get(url, `/api/state?mode=${mode}`, U1);
-      await post(url, '/api/vault/entries', { mode, vertical: 'finance', entry: entry() }, U1);
+      await post(url, '/api/vault/entries', { mode, vertical: 'airlines', entry: entry() }, U1);
     }
     const id = (await mk(url, U1, 'net')).result.entryId;
     await post(url, '/api/gateway/call', live({ call: { targetId: C.castT1, as: 'per-user', entryId: id, operation: 'read_summary' } }), U1, W('net'));
