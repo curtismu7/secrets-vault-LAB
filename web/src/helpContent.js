@@ -19,7 +19,7 @@ export const HELP_SECTIONS = [
     body: [
       "Mock (default): read-only tables from seven scripted scenarios run through the lab's own engine; every write is refused with 409.",
       "Live: the same engine acts on your own actions, as the person you pick in Acting as (the lab has no sign-in: try the wrong person — nobody else can read your vault, not even an administrator). Real AES-256-GCM seals every value; five mock secret managers hold real state; the lab clock (+1 minute ... +7 days) makes the 24-hour purge and the nightly 02:00 re-sync run for real.",
-      "Real is Live plus one hop: the Privilege gateway check card makes one live tools/list through the SE Privilege gateway with an agent access key, then one tools/call probe of a tool no policy grants, so you see the gateway's own refusal shape. The vault, the grants and the backend stay the lab's own engine in both modes. Nothing here was run against a real gateway — Real was exercised only against an in-process fake."
+      "Real is Live plus the Privilege gateway check card. It is designed to make one tools/list through the SE Privilege gateway with an agent access key, then one tools/call probe of a tool no policy grants, but netguard blocks every non-loopback host, so the card can only reach a gateway running on this machine (127.0.0.1 or localhost) and a remote gateway is blocked. The vault, the grants and the backend stay the lab's own engine in both modes. Nothing here was run against a real gateway — Real was exercised only against an in-process fake."
     ]
   },
   {
@@ -28,7 +28,7 @@ export const HELP_SECTIONS = [
       "User Vault: store, edit (metadata only — the stored value is kept byte for byte), delete (staged for 24 hours: restore inside the window, purged at exactly 24:00), and Try every other role to watch each other person land in their own empty vault. The key provider panel shows where the AES key comes from (all three options are mocks).",
       "Request-time injection: three panes — what the agent sees (no credential), what the gateway injects (masked values), what the backend logged (the principal who actually acted). With no entry for the target the call is refused and never falls back to a shared account.",
       "Secret Stores: create, read, update, rotate and delete across five providers with their own structure; soft-delete and recover on Azure only. Governance: the grant table (read and write are separate grants, default deny), the audit trail, the re-sync reports, and the no-copy proof computed from the current state (a button runs it in slices when the workspace is too large to search on every read).",
-      "Diagram boxes can be dragged; Reset restores them and clears your workspace. Presenter is the P key (Esc leaves); the banner stays. Vertical packs (airlines, finance, health, retail) change every name; the default is airlines (AirGuard Airlines). Run observability under each tab shows what each layer logged for this run, with an origin tag on every row."
+      "Diagram boxes can be dragged; Reset restores them and clears your workspace. Presenter is the P key (Esc leaves); the claim tag on every tab stays. Vertical packs (airlines, finance, health, retail) change every name; the default is airlines (AirGuard Airlines). Run observability under each tab shows what each layer logged for this run, with an origin tag on every row."
     ]
   }
 ];

@@ -12,7 +12,7 @@ Catalog: D108
 
 **Mock mode (default).** Everything runs offline in one process and is read-only. Seven scripted scenarios (store, edit and use a credential; delete, restore and purge after 24 hours; nobody else can read it, not even an administrator; four credential shapes injected at request time; create, rotate, soft-delete and purge in a secret store; read and write as separate grants; the nightly re-sync noticing a rename) were run through the lab's own engine with a deterministic random source, and the tables the pages show are generated from that run (`server/src/mockTable.json`; a doctor check and a test fail if it drifts). Every write is refused with 409. The tables are recorded as one person per scenario.
 
-**Live mode (owner-run, still local).** The same engine acts on your own actions, as the person you pick in the header (the lab has no sign-in: you choose who acts so you can try the wrong person; the real product takes the caller from the verified token). Real AES-256-GCM seals every value; five mock secret managers hold real state in this process (versions, soft-delete and purge for Azure, rotation counters, the hierarchy each keeps, file fields for Delinea); you move a **lab clock** (+1 minute, +1 hour, +23 h 59 min, +24 hours, +7 days), so the 24-hour purge and the nightly 02:00 re-sync run for real. The banner says which mode you are in. Live never leaves loopback and never touches a real system.
+**Live mode (owner-run, still local).** The same engine acts on your own actions, as the person you pick in the header (the lab has no sign-in: you choose who acts so you can try the wrong person; the real product takes the caller from the verified token). Real AES-256-GCM seals every value; five mock secret managers hold real state in this process (versions, soft-delete and purge for Azure, rotation counters, the hierarchy each keeps, file fields for Delinea); you move a **lab clock** (+1 minute, +1 hour, +23 h 59 min, +24 hours, +7 days), so the 24-hour purge and the nightly 02:00 re-sync run for real. The modal the page opens on says which mode you are in. Live never leaves loopback and never touches a real system.
 
 What it shows:
 
@@ -64,7 +64,7 @@ Open http://localhost:7450/. Or in one step: `./scripts/run.sh` (installs and bu
 
 ## Settings file
 
-All standalone apps read one settings file, `~/Development/.env`, which must be mode 600. `STANDALONE_ENV` overrides its path. This lab needs none of it. It parses the file (`util.parseEnv`) and takes exactly one optional key; no other key from the file ever enters the server's environment:
+All standalone apps read one settings file, `~/Development/.env`, which must be mode 600. `STANDALONE_ENV` overrides its path. This lab needs none of it. The server's own settings (`server/src/settings.js`, `util.parseEnv`) take exactly one optional key, and no other key from the file ever enters the server's environment. The one other reader is the Real gateway check, which reads only the `SVL_GW_*` keys from the same file when you use it (see "Real mode"):
 
 - `SVL_LAB_MODE` (optional): `mock` (default) or `live`, the mode the page opens in. The header toggle switches per visit. A bare `MODE` in the shared file is ignored, because it may belong to another app.
 
@@ -87,7 +87,7 @@ If the port is taken:
 
 ## Mock and live modes
 
-The toggle in the header switches between them on every page, and the banner shows the same mode. **Mock** reads the generated tables (recorded as one person per scenario; the "Acting as" list shows that person and is off) and refuses every write with 409. **Live** drives the real local engine on your own actions as the person you pick; the lab clock, the key provider, the targets, the grants and Reset are live controls. Both are loopback-only with zero outbound network. The toggle's **Real** is Live plus one hop to the Privilege gateway (the Privilege gateway card, see "Real mode" at the end): the vault, the grants and the backend are the lab's own engine in both modes.
+The toggle in the header switches between them on every page, and the modal the page opens on shows the same mode (once per mode per browser session; Got it or Esc closes it). **Mock** reads the generated tables (recorded as one person per scenario; the "Acting as" list shows that person and is off) and refuses every write with 409. **Live** drives the real local engine on your own actions as the person you pick; the lab clock, the key provider, the targets, the grants and Reset are live controls. Both are loopback-only with zero outbound network. The toggle's **Real** is Live plus the Privilege gateway card (see "Real mode" at the end), which can only reach a gateway running on this machine (127.0.0.1 or localhost), because netguard blocks every non-loopback host and a remote gateway is refused: the vault, the grants and the backend are the lab's own engine in both modes.
 
 ## Health, doctor and reset
 
@@ -151,9 +151,13 @@ Owner: the Ping demo owner. Licence: MIT (see `LICENSE`). Report problems to the
 
 ## Real mode: through the PingOne Privilege gateway
 
-Real mode here is one live call through the SE PingOne Privilege gateway
+Real mode here is designed as one live call through the SE PingOne Privilege gateway
 (the gateway host is in the shared settings file) with an agent access key from the shared
-settings file (`~/Development/.env`, or the file `STANDALONE_ENV` names).
+settings file (`~/Development/.env`, or the file `STANDALONE_ENV` names). **Today it can only
+reach a gateway on this machine:** the server installs netguard, which blocks every non-loopback
+connection, so a gateway on `127.0.0.1` or `localhost` (http is accepted there) is reachable and
+the SE gateway, or any remote host, is refused: the check answers unreachable. The rest of this
+section describes the design.
 
 **Privilege objects this lab uses:**
 

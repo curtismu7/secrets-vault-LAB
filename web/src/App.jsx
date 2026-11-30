@@ -11,6 +11,7 @@ import TalkTrack from "./components/TalkTrack";
 import PrivilegeCheck from "./privilege-check/PrivilegeCheck.jsx";
 import RunObs from "./components/RunObs";
 import TalkTrackDialog from "./talk-track/TalkTrackDialog.jsx";
+import ModeModal from "./mode-modal/ModeModal.jsx";
 import HelpDialog from "./help-dialog/HelpDialog.jsx";
 import { HELP_SECTIONS } from "./helpContent";
 import LastAction from "./components/LastAction";
@@ -29,9 +30,14 @@ export const TABS = [
   { id: "diagram", label: "Diagram" },
   { id: "talk", label: "Talk track" },
 ];
-// The banner is never blank and never claims one mode before it knows: until the story answers it says both, honestly.
-const TAIL = "Every product claim is a Ping release claim, UNVERIFIED on our tenant (release 2026-11-02). Nothing here calls a real secret manager, key service, gateway, backend or tenant, and every credential is a lab mock.";
-export const BANNER_UNKNOWN = `SIMULATED, MOCK or LIVE mode (loopback only, no outbound network). ${TAIL}`;
+// Real-or-mock modal (shared mode-modal): it replaces the long simulation banner. The lab's own "Live" (a local engine and five mock secret managers,
+// still a simulation) maps to the modal's REAL; the line says so. Both lines keep the claim label that the old banner carried on every tab: each tab
+// also keeps its own claim tag (ClaimTag). The REAL line must not say the gateway card cannot reach a gateway: netguard refuses only non-loopback hosts, so the
+// Privilege gateway card can reach a gateway running on this machine (127.0.0.1 or localhost) and no other (server/test/netguardGateway.test.js pins it). The modal shows nothing (mode null) until the mode is known.
+export const MODE_LINES = {
+  mock: "Simulated: read-only tables generated from the lab's own vault and secret-store engine; no real secret manager, key service, gateway, backend or tenant is touched, and every credential is a lab mock. Every product claim is a Ping release claim, UNVERIFIED on our tenant.",
+  real: "Live, and still a simulation: a local vault with real AES-256-GCM, five mock secret managers and a lab clock you move; nothing leaves this machine, so the Privilege gateway card reaches only a gateway on 127.0.0.1 or localhost and a remote one is blocked. Every product claim is a Ping release claim, UNVERIFIED on our tenant; use lab mock values only.",
+};
 const PRESENTER_TALK = { vault: ["say-first", "own-vault", "no-override", "encrypted", "safe-editing", "staged-delete", "bounded"], injection: ["request-time", "slide-36"], stores: ["stores"], governance: ["governed", "no-copy", "resync"], diagram: ["why-user-vault", "why-secret-store"] };
 const MODE_KEY = "svl.mode";
 const THEME_KEY = "svl.theme";
@@ -56,6 +62,7 @@ export default function App() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [story, setStory] = useState(null);
   const [mode, setModeState] = useState(null);
+  const [infoFailed, setInfoFailed] = useState(false); // /api/info failed: the page falls back to mock for its data, but the modal shows no label (a wrong label is worse than none)
   const [scenarioId, setScenarioId] = useState(null);
   const [actor, setActorState] = useState(null);
   const [error, setError] = useState(null);
@@ -83,7 +90,7 @@ export default function App() {
   setActor(mode === "live" && actorOk ? actor : null);
   const lab = useLab({ mode, vertical, scenario: scenarioId, actor: actorOk ? actor : null });
 
-  useEffect(() => { getJson("/api/info").then((i) => setModeState((m) => m || savedMode() || i.mode), () => setModeState((m) => m || savedMode() || "mock")); }, []);
+  useEffect(() => { getJson("/api/info").then((i) => setModeState((m) => m || savedMode() || i.mode), () => { setInfoFailed(true); setModeState((m) => m || savedMode() || "mock"); }); }, []);
   useEffect(() => {
     let live = true; // a late story for a vertical the visitor has already left is dropped
     getJson(`/api/story?vertical=${encodeURIComponent(vertical)}`).then((j) => { if (live) { setStory(j); setError(null); setActorState((a) => (rosterOf(j.cast).some(([id]) => id === a) ? a : j.cast.castUser)); } }, (e) => { if (live) setError(e.message); });
@@ -94,7 +101,7 @@ export default function App() {
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
-  const applyMode = (m) => { setModeState(m); setCheck({ phase: "checking" }); try { window.localStorage.setItem(MODE_KEY, m); } catch { /* storage blocked */ } };
+  const applyMode = (m) => { setInfoFailed(false); setModeState(m); setCheck({ phase: "checking" }); try { window.localStorage.setItem(MODE_KEY, m); } catch { /* storage blocked */ } };
   const onCheck = useCallback((next) => setCheck(next.phase === "done" ? { phase: "done", runId: next.runId || null } : { phase: next.phase, reason: next.reason }), []);
   // Rule 19: the Mock/Real toggle POSTs the source to the server's runtime mode, then reloads the page's data.
   // A refusal (the 409 body) is data, not an exception; it is shown where the reset note is shown.
@@ -131,7 +138,6 @@ export default function App() {
     setResetMsg(ok ? "Reset: your workspace's vault, secret inventory, grants, audit trail and the lab clock are back to the start, and the diagram is back in place." : "Reset failed on the server; the view was reloaded.");
   }, [lab.reload]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const banner = story && mode ? story.banner[mode] : BANNER_UNKNOWN;
   const ready = story && mode && lab.state;
   const props = { story, mode, vertical, lab };
   const roster = story ? rosterOf(story.cast) : [];
@@ -165,7 +171,6 @@ export default function App() {
         </TopMenu>
       </header>
       <main className="page">
-        <p className="banner" role="status" data-state={mode === "live" ? "live" : "mock"} data-testid="banner">{banner}</p>
         {mode === "live" && (
           // The card starts a check when it opens and on its own button; the panel below waits for it (a click anywhere in the card that is a button counts).
           <div onClickCapture={(e) => { if (e.target.closest?.("button")) setCheck({ phase: "checking" }); }}>
@@ -206,6 +211,7 @@ export default function App() {
           )}
         </div>
       </main>
+      <ModeModal mode={mode && !infoFailed ? (mode === "live" || mode === "real" ? "real" : "mock") : null} lines={MODE_LINES} suppress={!mode} storageKey="svl-mode" />
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={story?.talkTrack ?? []} />
       <HelpDialog isOpen={helpOpen} onClose={() => setHelpOpen(false)} sections={HELP_SECTIONS} docsUrl="https://github.com/curtismu7/secrets-vault-LAB#readme" />
     </div>
