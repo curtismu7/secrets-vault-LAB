@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { rawHttp, withServer, get, post } from './helpers.js';
+import { C, rawHttp, withServer, get, post } from './helpers.js';
 import { SECRETS } from './secrets.js';
 
 const PATHS = (v) => [`/${v}`, `/api/${v}`, `/api/vault/entries/${v}`, `/api/vault/entries/${v}/delete`, `/${v}/x/${v}`, `/static/${v}.js`, `/api/policies/${v}/revoke`, `/api/targets/${v}/remove`];
@@ -51,12 +51,12 @@ test('S2: a workspace id that looks like a credential is refused, never echoed i
     for (const id of [hex40, hex40.slice(0, 32), `w-${hex40}`.slice(0, 40), ['glpat', '-abcdefghijklmnop1234'].join(''), ['sk', '-abcdefghijklmnop1234'].join('')]) {
       const r = await get(url, '/api/state?mode=live', undefined, { 'x-workspace': id }); const t = await r.text();
       assert.equal(r.status, 400, id); assert.ok(!t.includes(id.slice(0, 20)), id);
-      const w = await post(url, '/api/vault/entries', { mode: 'live', entry: { name: 'x', targetId: 'ledger-api', shape: 'bearer', generate: true } }, undefined, { 'x-workspace': id });
+      const w = await post(url, '/api/vault/entries', { mode: 'live', entry: { name: 'x', targetId: C.castT1, shape: 'bearer', generate: true } }, undefined, { 'x-workspace': id });
       assert.equal(w.status, 400); assert.ok(!(await w.text()).includes(id.slice(0, 20)));
     }
     // the ids the page makes itself, and ordinary names, still work and are echoed
     for (const id of ['w-0123456789abcdef', 'default', 'ws-a', 'parity-warehouse-role']) {
-      const r = await post(url, '/api/vault/entries', { mode: 'live', entry: { name: 'x', targetId: 'ledger-api', shape: 'bearer', generate: true } }, 'maya.chen', { 'x-workspace': id });
+      const r = await post(url, '/api/vault/entries', { mode: 'live', entry: { name: 'x', targetId: C.castT1, shape: 'bearer', generate: true } }, C.castUser, { 'x-workspace': id });
       assert.equal(r.status, 200, id); const b = await r.json(); assert.equal(b.workspace, id); assert.equal(b.hops[0].request.headers['x-workspace'], id);
     }
   });

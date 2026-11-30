@@ -57,7 +57,7 @@ const savedMode = () => { try { const m = window.localStorage.getItem(MODE_KEY);
 const rosterOf = (c) => [[c.castUser, "user"], [c.castUser2, "user"], [c.castAdmin, "admin"], [c.castAuditor, "auditor"], [c.castSupport, "support"]];
 
 export default function App() {
-  const [vertical, setVertical] = useState("finance");
+  const [vertical, setVertical] = useState("airlines");
   const [talkOpen, setTalkOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [story, setStory] = useState(null);
@@ -156,7 +156,7 @@ export default function App() {
         </nav>
         <TopMenu
           mode={{ value: mode === "live" || mode === "real" ? "real" : "mock", onChange: switchSource, realAvailable: true }}
-          vertical={{ value: vertical, onChange: setVertical, options: story ? story.verticals : ["finance"] }}
+          vertical={{ value: vertical, onChange: setVertical, options: story ? story.verticals : ["airlines"] }}
           theme={{ value: theme, onChange: pickTheme }}
           fontSize={{ value: fontStep, onChange: setFontStep }}
           present={{ active: presenter, onToggle: () => setPresenter((v) => !v), label: "Presenter (P)" }}
@@ -202,7 +202,7 @@ export default function App() {
               {tab === "injection" && <InjectionTab {...props} />}
               {tab === "stores" && <StoresTab {...props} />}
               {tab === "governance" && <GovernanceTab {...props} />}
-              {tab === "diagram" && <DiagramTab vertical={vertical} resetSignal={resetSignal} />}
+              {tab === "diagram" && <DiagramTab vertical={vertical} resetSignal={resetSignal} last={lab.last} />}
               {tab === "talk" && <TalkTrack talk={story.talkTrack} />}
               {mode === "live" && LIVE_TABS.includes(tab) && <LastAction last={lab.last} />}
               {LIVE_TABS.includes(tab) && <RunObs source={mode === "live" ? "real" : "mock"} vertical={vertical} scenarioId={lab.scenario?.id} check={check} />}

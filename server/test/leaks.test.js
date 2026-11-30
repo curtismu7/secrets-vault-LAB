@@ -104,13 +104,13 @@ test('path ids: a typed id on every entry, target and grant route is refused wit
 
 test('entry ids: vcr-NNNN comes from ONE counter per workspace and vertical (all roster users of a workspace share it); a new workspace starts again at vcr-0001, another vertical too', async () => {
   await withServer(async (url) => {
-    const id = async (ws, who, vertical = 'finance') => (await (await post(url, '/api/vault/entries', live({ vertical, entry: { name: 'n', targetId: TARGET, shape: 'bearer', generate: true } }), who, { 'x-workspace': ws })).json()).result?.entryId;
+    const id = async (ws, who, vertical = 'airlines') => (await (await post(url, '/api/vault/entries', live({ vertical, entry: { name: 'n', targetId: TARGET, shape: 'bearer', generate: true } }), who, { 'x-workspace': ws })).json()).result?.entryId;
     assert.equal(await id('count-a', U1), 'vcr-0001'); assert.equal(await id('count-a', U1), 'vcr-0002');
     assert.equal(await id('count-a', U2), 'vcr-0003', 'the counter is shared by the users of one workspace');
     assert.equal(await id('count-b', U1), 'vcr-0001', 'another workspace starts again'); assert.equal(await id('count-b', U2), 'vcr-0002');
     assert.equal(await id('count-c', U1), 'vcr-0001');
     const health = await post(url, '/api/vault/entries', live({ vertical: 'health', entry: { name: 'n', targetId: C.castT1, shape: 'bearer', generate: true } }), U1, { 'x-workspace': 'count-a' });
-    assert.notEqual(health.status, 500); // the health pack has its own cast: a finance target id is refused there, and no id is spent
+    assert.notEqual(health.status, 500); // the health pack has its own cast: an airlines target id is refused there, and no id is spent
   });
 });
 

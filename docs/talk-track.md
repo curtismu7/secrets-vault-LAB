@@ -6,15 +6,15 @@
 
 ## Start with the problem
 
-Shared service accounts break attribution: every action looks the same in the target system's logs, and audit findings and access reviews on those accounts stall agent deployments. Separately, secrets sprawl across five managers with no unified view, policy or rotation. (Ping's challenge text, slides 42 and 43. Fabrikam Bank has both.)
+Shared service accounts break attribution: every action looks the same in the target system's logs, and audit findings and access reviews on those accounts stall agent deployments. Separately, secrets sprawl across five managers with no unified view, policy or rotation. (Ping's challenge text, slides 42 and 43. AirGuard Airlines has both.)
 
 ## A private vault per person
 
-On the User Vault tab maya.chen stores a credential for ledger-api. Every operation is forced to the caller's own vault: there is no owner field to fill in. The page shows the entry as present, with a size, a version and a masked value, and never shows the value again.
+On the User Vault tab emma.hartley stores a credential for crew-api. Every operation is forced to the caller's own vault: there is no owner field to fill in. The page shows the entry as present, with a size, a version and a masked value, and never shows the value again.
 
 ## No administrator override
 
-Press "Try every other role". omar.reyes, sam.jones (administrator), lee.park (auditor) and ana.silva (support) each ask for maya.chen's entry and each is forced into their own, empty, vault: not found. Naming an owner is refused. Nobody can read another person's credential through the API.
+Press "Try every other role". noah.reyes, priya.nair (administrator), dana.olsen (auditor) and grace.okafor (support) each ask for emma.hartley's entry and each is forced into their own, empty, vault: not found. Naming an owner is refused. Nobody can read another person's credential through the API.
 
 ## Encrypted at rest, with a key you can see the source of
 
@@ -22,7 +22,7 @@ Real AES-256-GCM, a fresh 12-byte nonce for every value (the page shows how many
 
 ## Used at request time: the agent never sees it
 
-On the Request-time injection tab the agent asks ledger-api for a summary. The gateway builds the credential from maya.chen's own entry and injects it. The agent view is masked; the backend logs who actually acted. Try the same call through a shared service account: every caller is the same identity.
+On the Request-time injection tab the agent asks crew-api for a summary. The gateway builds the credential from emma.hartley's own entry and injects it. The agent view is masked; the backend logs who actually acted. Try the same call through a shared service account: every caller is the same identity.
 
 ## Safe editing: merge, never replace
 
@@ -42,7 +42,7 @@ On the Secret Stores tab browse AWS, GCP, Azure, Delinea and CyberArk with their
 
 ## Read and write are separate grants
 
-On the Governance tab maya.chen can read the AWS database secret but not rotate it, and sam.jones can rotate it but not read it. Someone with no grant is told the secret does not exist. Every read and every change, allowed or denied, is in the audit trail.
+On the Governance tab emma.hartley can read the AWS database secret but not rotate it, and priya.nair can rotate it but not read it. Someone with no grant is told the secret does not exist. Every read and every change, allowed or denied, is in the audit trail.
 
 ## No copy
 
@@ -72,7 +72,7 @@ This is a simulation of Ping's release claims, which are unverified on our tenan
 
 1. **Store a credential, edit it, use it.** A person stores a credential in their own vault, edits its notes without re-entering the secret, and the gateway uses it at request time. The backend logs who actually acted; with a shared service account it logs the same identity for everyone.
 2. **Delete, restore, then purge after 24 hours.** A deletion is staged, not immediate. It can be restored inside the window, and it is purged at exactly 24 hours: one minute short and it is still there.
-3. **Nobody else can read it, not even an administrator.** maya.chen has an entry. Another user, the administrator, the auditor and support each try to act on it, and each is forced into their own, empty, vault: not found. Naming an owner is refused.
+3. **Nobody else can read it, not even an administrator.** emma.hartley has an entry. Another user, the administrator, the auditor and support each try to act on it, and each is forced into their own, empty, vault: not found. Naming an owner is refused.
 4. **Four credential shapes, injected at request time.** Bearer token, API key, HTTP Basic and a custom header pair: the gateway builds each from the caller's own entry, the agent sees none of it, and the backend identifies the caller from the credential. With no entry the call is refused: it does not fall back to a shared account.
 5. **Create, rotate, soft-delete and purge in a secret store.** In Azure Key Vault a secret gets created, rotated, soft-deleted, recovered, soft-deleted again and purged. Soft-delete and purge exist only where the deck lists them (Azure): AWS refuses. A Delinea secret with a file field is created too.
 6. **Read and write are separate grants.** The user can read an AWS secret but not rotate it; the administrator can rotate it but not read it. A value is delivered only to a simulated consumer, never into an API response. Everything is audited, allowed or denied.

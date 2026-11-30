@@ -15,16 +15,26 @@ test('the banner says it is simulated and a Ping claim UNVERIFIED on our tenant,
   assert.equal(CLAIM_LABEL, 'Ping release claim, UNVERIFIED on our tenant');
 });
 
+test('the page intro (shown above every tab) names the customer: AirGuard Airlines by default, each other pack its own brand', () => {
+  assert.match(buildStory(DEFAULT_CAST, 'airlines').intro, /^Two claims about secrets, answering two problems AirGuard Airlines has\. The User Vault/);
+  for (const [v, cast] of Object.entries(VERTICALS)) {
+    const intro = buildStory(cast, v).intro;
+    assert.ok(intro.includes(`answering two problems ${cast.castBrand} has.`), v);
+    assert.ok(!/\{\{/.test(intro), v);
+    if (v !== 'airlines') assert.ok(!/AirGuard/.test(intro), v);
+  }
+});
+
 test('every field is tagged: deck claim, lab reading or lab-invented (and this lab cites no console swagger name)', () => {
   assert.ok(FIELD_SOURCES.length >= 15);
   for (const f of FIELD_SOURCES) { assert.ok(['deck', 'reading', 'invented'].includes(f.source), f.field); assert.ok(f.note.length > 30); }
-  const story = buildStory(DEFAULT_CAST, 'finance');
+  const story = buildStory(DEFAULT_CAST, 'airlines');
   assert.ok(story.fieldSources.every((f) => f.sourceLabel));
   assert.ok(story.fieldSources.some((f) => f.sourceLabel === 'deck claim') && story.fieldSources.some((f) => f.sourceLabel === 'lab-invented'));
 });
 
 test('the story is the deck\'s claims (slides 42, 43 and the read-only 36), never says "door", and links slide 36 in text only', () => {
-  const s = buildStory(DEFAULT_CAST, 'finance');
+  const s = buildStory(DEFAULT_CAST, 'airlines');
   assert.ok(!/\bdoor\b/i.test(JSON.stringify(s)));
   assert.deepEqual([...new Set(CLAIMS.map((c) => c.slide))].sort(), [36, 42, 43]);
   assert.equal(s.claims.filter((c) => c.slide === 42).length, 5); assert.equal(s.claims.filter((c) => c.slide === 43).length, 4);

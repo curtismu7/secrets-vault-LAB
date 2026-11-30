@@ -41,7 +41,7 @@ export function secretFrom(shape, v) {
 }
 
 function CreateForm({ state, lab }) {
-  const [name, setName] = useState("Ledger bearer");
+  const [name, setName] = useState("Prod bearer");
   const [target, setTarget] = useState(state.targets[0]?.id || "");
   const [generate, setGenerate] = useState(true);
   const [v, setV] = useState({});

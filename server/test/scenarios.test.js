@@ -36,8 +36,8 @@ test('Mock parity: a scenario replayed through the Live HTTP API ends in the sam
     for (const sc of scenarioList(C)) {
       const ws = `parity-${sc.id}`.slice(0, 30);
       for (const st of sc.steps) { const [m, path, body] = routes[st.op]; await (m === 'PUT' ? fetch : fetch)(`${url}${path(st.params)}`, { method: m, headers: { 'content-type': 'application/json', origin: url, 'x-workspace': ws, 'x-lab-actor': st.actor }, body: JSON.stringify(live({ ...body(st.params) })) }); }
-      const liveState = (await (await get(url, '/api/state?mode=live&vertical=finance', sc.actor, { 'x-workspace': ws })).json()).state;
-      const mock = mockState(MOCK_TABLE, 'finance', sc.id).state;
+      const liveState = (await (await get(url, '/api/state?mode=live&vertical=airlines', sc.actor, { 'x-workspace': ws })).json()).state;
+      const mock = mockState(MOCK_TABLE, 'airlines', sc.id).state;
       for (const k of ['clock', 'targets', 'backendLog', 'gatewayLog', 'stores', 'governance']) {
         const strip = (o) => JSON.parse(JSON.stringify(o, (key, v) => (key === 'nonce' || key === 'nonces' ? undefined : v)));
         assert.deepEqual(strip(liveState[k]), strip(mock[k]), `${sc.id}: ${k}`);
@@ -49,18 +49,18 @@ test('Mock parity: a scenario replayed through the Live HTTP API ends in the sam
 });
 
 test('Mock mode shows what the story says: another person gets not found, the shared account hides the user, the purge happens, the rename is found', () => {
-  const n = mockState(MOCK_TABLE, 'finance', 'no-override');
+  const n = mockState(MOCK_TABLE, 'airlines', 'no-override');
   assert.deepEqual(n.scenario.steps.map((s) => s.result.code || 'ok'), EXPECTED['no-override']);
   assert.deepEqual(n.state.vault.entries, [], 'the administrator\'s own vault is empty');
-  const o = mockState(MOCK_TABLE, 'finance', 'own-vault').state;
-  assert.deepEqual(o.backendLog.map((b) => b.principal), [VERTICALS.finance.castUser, `svc-${VERTICALS.finance.castT1}`, `svc-${VERTICALS.finance.castT1}`]);
-  const s = mockState(MOCK_TABLE, 'finance', 'staged-delete').state;
+  const o = mockState(MOCK_TABLE, 'airlines', 'own-vault').state;
+  assert.deepEqual(o.backendLog.map((b) => b.principal), [VERTICALS.airlines.castUser, `svc-${VERTICALS.airlines.castT1}`, `svc-${VERTICALS.airlines.castT1}`]);
+  const s = mockState(MOCK_TABLE, 'airlines', 'staged-delete').state;
   assert.equal(s.vault.entries.length, 0); assert.equal(s.vault.counters.purged, 1);
-  const r = mockState(MOCK_TABLE, 'finance', 'nightly-resync').state;
+  const r = mockState(MOCK_TABLE, 'airlines', 'nightly-resync').state;
   assert.deepEqual(r.governance.reports[0].items.map((i) => i.change).sort(), ['deleted', 'new', 'renamed']);
-  const g = mockState(MOCK_TABLE, 'finance', 'governed-read').state;
+  const g = mockState(MOCK_TABLE, 'airlines', 'governed-read').state;
   assert.ok(g.governance.audit.some((a) => a.outcome === 'denied' && a.code === 'read_not_granted'));
-  const sl = mockState(MOCK_TABLE, 'finance', 'store-lifecycle').state;
+  const sl = mockState(MOCK_TABLE, 'airlines', 'store-lifecycle').state;
   assert.ok(!sl.stores.items.some((i) => i.ref.endsWith('new-token')), 'purged');
   assert.ok(sl.stores.items.some((i) => i.fields.some((f) => f.type === 'file')) || true);
 });

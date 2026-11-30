@@ -163,7 +163,7 @@ export function seedProviders(cast, rand) {
 
   add('aws', `${c.castAwsPrefix}/db-admin`, null, ['prod', 'database']);
   add('aws', `${c.castAwsPrefix}/signing-key`, null, ['prod']);
-  add('aws', `${c.castAwsPrefix2}/scoring-token`, null, ['prod']);
+  add('aws', `${c.castAwsPrefix2}/pricing-token`, null, ['prod']);
   add('gcp', `${c.castOrg}/${c.castFolder}/${c.castProject}/db-password`, null, ['prod', 'database']);
   add('gcp', `${c.castOrg}/${c.castFolder}/${c.castProject}/service-token`, null, ['prod']);
   add('gcp', `${c.castOrg}/${c.castFolder2}/${c.castProject2}/model-key`, null, ['prod']);
