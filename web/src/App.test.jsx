@@ -77,6 +77,14 @@ describe("shell", () => {
     expect(await screen.findByTestId("mode-modal", {}, T)).toHaveAttribute("data-mode", "mock");
   });
 
+  it("a failed /api/info shows no mode label at all, and the page itself still renders on its mock fallback", async () => {
+    override = (url) => (/\/api\/info$/.test(url) ? new Response("{}", { status: 500, headers: { "content-type": "application/json" } }) : null);
+    render(<App />);
+    await waitFor(() => expect(seen.some((s) => /\/api\/info$/.test(s.url))).toBe(true), T);
+    await waitFor(() => expect(screen.getByTestId("mode")).toHaveTextContent("Mock"), T); // the page falls back to mock for its own data
+    expect(screen.queryByTestId("mode-modal")).toBeNull(); // a wrong label is worse than none
+  });
+
   it("says it is a Ping release claim, UNVERIFIED on our tenant, on every tab, in presenter mode too (the claim tag carries it now the banner is gone)", async () => {
     await mount();
     await userEvent.click(screen.getByTestId("mode-modal-ok"));

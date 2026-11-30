@@ -62,6 +62,7 @@ export default function App() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [story, setStory] = useState(null);
   const [mode, setModeState] = useState(null);
+  const [infoFailed, setInfoFailed] = useState(false); // /api/info failed: the page falls back to mock for its data, but the modal shows no label (a wrong label is worse than none)
   const [scenarioId, setScenarioId] = useState(null);
   const [actor, setActorState] = useState(null);
   const [error, setError] = useState(null);
@@ -89,7 +90,7 @@ export default function App() {
   setActor(mode === "live" && actorOk ? actor : null);
   const lab = useLab({ mode, vertical, scenario: scenarioId, actor: actorOk ? actor : null });
 
-  useEffect(() => { getJson("/api/info").then((i) => setModeState((m) => m || savedMode() || i.mode), () => setModeState((m) => m || savedMode() || "mock")); }, []);
+  useEffect(() => { getJson("/api/info").then((i) => setModeState((m) => m || savedMode() || i.mode), () => { setInfoFailed(true); setModeState((m) => m || savedMode() || "mock"); }); }, []);
   useEffect(() => {
     let live = true; // a late story for a vertical the visitor has already left is dropped
     getJson(`/api/story?vertical=${encodeURIComponent(vertical)}`).then((j) => { if (live) { setStory(j); setError(null); setActorState((a) => (rosterOf(j.cast).some(([id]) => id === a) ? a : j.cast.castUser)); } }, (e) => { if (live) setError(e.message); });
@@ -100,7 +101,7 @@ export default function App() {
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
-  const applyMode = (m) => { setModeState(m); setCheck({ phase: "checking" }); try { window.localStorage.setItem(MODE_KEY, m); } catch { /* storage blocked */ } };
+  const applyMode = (m) => { setInfoFailed(false); setModeState(m); setCheck({ phase: "checking" }); try { window.localStorage.setItem(MODE_KEY, m); } catch { /* storage blocked */ } };
   const onCheck = useCallback((next) => setCheck(next.phase === "done" ? { phase: "done", runId: next.runId || null } : { phase: next.phase, reason: next.reason }), []);
   // Rule 19: the Mock/Real toggle POSTs the source to the server's runtime mode, then reloads the page's data.
   // A refusal (the 409 body) is data, not an exception; it is shown where the reset note is shown.
@@ -210,7 +211,7 @@ export default function App() {
           )}
         </div>
       </main>
-      <ModeModal mode={mode ? (mode === "live" || mode === "real" ? "real" : "mock") : null} lines={MODE_LINES} suppress={!mode} storageKey="svl-mode" />
+      <ModeModal mode={mode && !infoFailed ? (mode === "live" || mode === "real" ? "real" : "mock") : null} lines={MODE_LINES} suppress={!mode} storageKey="svl-mode" />
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={story?.talkTrack ?? []} />
       <HelpDialog isOpen={helpOpen} onClose={() => setHelpOpen(false)} sections={HELP_SECTIONS} docsUrl="https://github.com/curtismu7/secrets-vault-LAB#readme" />
     </div>
