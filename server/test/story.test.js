@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { DEFAULT_CAST, VERTICALS } from '../src/cast.js';
+import { AIRLINE, findRetiredNames } from '../src/brand/airlineBrand.js';
 import { buildStory, renderTalkTrackMarkdown } from '../src/story.js';
 import { BANNER, CLAIM_LABEL, CLAIMS, FIELD_SOURCES, TALK_TRACK, WHY } from '../src/data.js';
 import { maskDeep } from '../src/mask.js';
@@ -15,13 +16,14 @@ test('the banner says it is simulated and a Ping claim UNVERIFIED on our tenant,
   assert.equal(CLAIM_LABEL, 'Ping release claim, UNVERIFIED on our tenant');
 });
 
-test('the page intro (shown above every tab) names the customer: AirGuard Airlines by default, each other pack its own brand', () => {
-  assert.match(buildStory(DEFAULT_CAST, 'airlines').intro, /^Two claims about secrets, answering two problems AirGuard Airlines has\. The User Vault/);
+test('the page intro (shown above every tab) names the customer: the shared airline brand by default, each other pack its own brand', () => {
+  assert.ok(buildStory(DEFAULT_CAST, 'airlines').intro.startsWith(`Two claims about secrets, answering two problems ${AIRLINE.name} has. The User Vault`));
   for (const [v, cast] of Object.entries(VERTICALS)) {
     const intro = buildStory(cast, v).intro;
     assert.ok(intro.includes(`answering two problems ${cast.castBrand} has.`), v);
     assert.ok(!/\{\{/.test(intro), v);
-    if (v !== 'airlines') assert.ok(!/AirGuard/.test(intro), v);
+    if (v !== 'airlines') assert.ok(!intro.includes(AIRLINE.shortName), v);
+    assert.deepEqual(findRetiredNames(intro), [], v);
   }
 });
 

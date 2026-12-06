@@ -13,6 +13,7 @@ import { setJsonView } from "./components/JsonPane.jsx";
 import { visible } from "./safeText";
 import { forgetWorkspace, workspaceId } from "./workspace";
 import ErrorBoundary from "./components/ErrorBoundary";
+import { AIRLINE, findRetiredNames } from "./brand/airlineBrand.js";
 
 const C = VERTICALS.airlines;
 let server; let base; const realFetch = globalThis.fetch; let seen = []; let statuses = [];
@@ -439,15 +440,16 @@ describe("the other tabs", () => {
     expect(t).toHaveTextContent(/five backend-credential|none, an app-wide static token/);
   });
 
-  it("the default is the airlines vertical: AirGuard Airlines, its people and targets, and no other brand or finance wording on the page", async () => {
+  it("the default is the airlines vertical: the shared airline brand, its people and targets, and no other brand or finance wording on the page", async () => {
     await mount(); await live();
     expect(screen.getByTestId("vertical-select")).toHaveValue("airlines");
     await waitFor(() => expect(screen.getByTestId("actor")).toHaveValue(VERTICALS.airlines.castUser), T);
     for (const name of ["User Vault", "Request-time injection", "Secret Stores", "Governance", "Talk track"]) {
       await tab(name); await settled();
       expect(wholePageText()).not.toMatch(/fabrikam|contoso|northwind|harbor|vellum|meridian|ledger|payments|refund|maya\.chen|sam\.jones|cards-api|partner-gateway/i);
+      expect(findRetiredNames(wholePageText())).toEqual([]);
     }
-    await waitFor(() => expect(wholePageText()).toContain("AirGuard Airlines"), T);
+    await waitFor(() => expect(wholePageText()).toContain(AIRLINE.name), T);
     await userEvent.selectOptions(screen.getByTestId("vertical-select"), "finance");
     await tab("Talk track"); await waitFor(() => expect(wholePageText()).toContain("Fabrikam Bank"), T);
   });

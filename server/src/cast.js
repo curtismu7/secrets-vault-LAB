@@ -3,6 +3,7 @@
 // Every person, agent, backend, store container and host in a pack is synthetic: only .example hosts, no real company, tenant or account.
 import fs from 'node:fs';
 import { scanHosts } from './safety.js';
+import { AIRLINE } from './brand/airlineBrand.js';
 
 const TOKEN = /\{\{(\w+)\}\}/g;
 const MAX_CAST = 40;
@@ -10,9 +11,9 @@ const ID = /^[a-z0-9.-]{1,40}$/;
 
 export const VERTICALS = {
   airlines: {
-    castBrand: 'AirGuard Airlines', castHost: 'airguard', castUser: 'emma.hartley', castUser2: 'noah.reyes', castAdmin: 'priya.nair', castAuditor: 'dana.olsen', castSupport: 'grace.okafor',
+    castBrand: AIRLINE.name, castHost: AIRLINE.host, castUser: 'emma.hartley', castUser2: 'noah.reyes', castAdmin: 'priya.nair', castAuditor: 'dana.olsen', castSupport: 'grace.okafor',
     castAgent: 'passenger-chat-agent', castT1: 'crew-api', castT2: 'loyalty-api', castT3: 'manifest-api', castT4: 'pss-gateway',
-    castOrg: 'airguard-org', castFolder: 'operations', castProject: 'crew-rostering', castFolder2: 'revenue', castProject2: 'fare-pricing',
+    castOrg: `${AIRLINE.host}-org`, castFolder: 'operations', castProject: 'crew-rostering', castFolder2: 'revenue', castProject2: 'fare-pricing',
     castKv: 'kv-ops-prod', castKv2: 'kv-revenue-prod', castSafe: 'Ops-Prod', castSafe2: 'Revenue-Prod', castDelFolder: 'Airline', castDelSub: 'Crew', castAwsPrefix: 'prod/ops', castAwsPrefix2: 'prod/revenue',
   },
   finance: {
