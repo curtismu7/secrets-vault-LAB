@@ -6,7 +6,7 @@
 
 ## Start with the problem
 
-Shared service accounts break attribution: every action looks the same in the target system's logs, and audit findings and access reviews on those accounts stall agent deployments. Separately, secrets sprawl across five managers with no unified view, policy or rotation. (Ping's challenge text, slides 42 and 43. AirGuard Airlines has both.)
+Shared service accounts break attribution: every action looks the same in the target system's logs, and audit findings and access reviews on those accounts stall agent deployments. Separately, secrets sprawl across five managers with no unified view, policy or rotation. (Ping's challenge text, slides 42 and 43. PingAir Airlines has both.)
 
 ## A private vault per person
 
